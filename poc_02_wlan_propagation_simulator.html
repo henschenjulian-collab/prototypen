@@ -3,176 +3,1036 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Funktionsprototyp 02 | WLAN Funkfeld Simulator | Julian Henschen</title>
+<title>Funktionsprototyp 02 | WLAN-Ausleuchtung &amp; Funkfeldsimulation | Julian Henschen</title>
 <style>
-  * { box-sizing:border-box; }
-  body { margin:0; background:#f5f5f3; color:#111111; font-family:'Segoe UI', Arial, sans-serif; padding:24px; }
-  .sheet { max-width:1100px; margin:0 auto; background:#ffffff; border:2px solid #111111; }
-  .head { background:#111111; color:#ffffff; padding:16px 20px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; }
-  .head h1 { margin:0; font-size:19px; font-weight:700; letter-spacing:0.3px; }
-  .head .sub { font-family:Consolas, monospace; font-size:12px; color:#cccccc; }
-  .grid { display:grid; grid-template-columns:1.5fr 1fr; }
-  @media (max-width:880px){ .grid{ grid-template-columns:1fr; } }
-  .col { padding:18px 20px; }
-  .col.right { border-left:2px solid #111111; background:#fafaf8; }
-  @media (max-width:880px){ .col.right{ border-left:none; border-top:2px solid #111111; } }
-  canvas { width:100%; height:auto; border:2px solid #111111; cursor:crosshair; display:block; background:#ffffff; }
-  .scale { height:12px; border:1px solid #111111; margin-top:8px; background:linear-gradient(90deg, #1d4ed8, #06b6d4, #22c55e, #eab308, #dc2626); }
-  .legend { display:flex; justify-content:space-between; font-family:Consolas, monospace; font-size:11px; margin-top:4px; }
-  .ctrl { margin-bottom:12px; }
-  label { display:block; font-family:Consolas, monospace; font-size:11.5px; text-transform:uppercase; margin-bottom:4px; }
-  select, input[type=range] { width:100%; padding:7px; border:1px solid #111111; background:#ffffff; color:#111111; border-radius:0; }
-  .btns { display:flex; gap:6px; margin:12px 0; }
-  button { cursor:pointer; background:#ffffff; color:#111111; border:1px solid #111111; padding:7px 11px; font-size:12px; font-weight:700; border-radius:0; }
-  button.solid { background:#111111; color:#ffffff; }
-  button:hover { background:#111111; color:#ffffff; }
-  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:10px; }
-  td, th { border:1px solid #111111; padding:7px 9px; text-align:left; }
-  th { background:#111111; color:#ffffff; font-family:Consolas, monospace; font-size:11px; text-transform:uppercase; }
-  .formula { margin-top:12px; padding:10px; border:1px solid #111111; background:#ffffff; font-family:Consolas, monospace; font-size:11.5px; line-height:1.5; }
-  .foot { border-top:2px solid #111111; padding:10px 20px; font-family:Consolas, monospace; font-size:11px; display:flex; justify-content:space-between; flex-wrap:wrap; background:#ebebea; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f5f3; color: #111111; font-family: 'Segoe UI', Arial, sans-serif; padding: 20px; }
+  .sheet { max-width: 1200px; margin: 0 auto; background: #ffffff; border: 2px solid #111111; }
+  .head { background: #111111; color: #ffffff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
+  .head h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+  .head .sub { font-family: Consolas, monospace; font-size: 12px; color: #cccccc; }
+  .grid { display: grid; grid-template-columns: 1.55fr 1fr; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .col { padding: 16px 18px; }
+  .col.right { border-left: 2px solid #111111; background: #fafaf8; }
+  @media (max-width: 960px) { .col.right { border-left: none; border-top: 2px solid #111111; } }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #111111; }
+  .toolgroup { display: flex; flex-direction: column; gap: 4px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 0; }
+  .seg button { border-right-width: 0; }
+  .seg button:last-child { border-right-width: 1px; }
+
+  .planbar { display: grid; grid-template-columns: 1.4fr 0.75fr auto; gap: 8px; align-items: end; margin-bottom: 10px; padding: 8px 10px; border: 1px solid #111111; background: #fafaf8; }
+  @media (max-width: 680px) { .planbar { grid-template-columns: 1fr; } }
+
+  .msgbox { display: none; margin-bottom: 10px; padding: 7px 10px; border: 1px solid #111111; background: #ffffff; font-family: Consolas, monospace; font-size: 11.5px; }
+  .msgbox.err { background: #111111; color: #ffffff; }
+  .msgbox.show { display: block; }
+
+  canvas { width: 100%; height: auto; border: 2px solid #111111; cursor: crosshair; display: block; background: #ffffff; }
+  .scale { height: 12px; border: 1px solid #111111; margin-top: 8px; background: linear-gradient(90deg, #1d4ed8, #06b6d4, #22c55e, #eab308, #dc2626); }
+  .legend { display: flex; justify-content: space-between; font-family: Consolas, monospace; font-size: 11px; margin-top: 4px; }
+
+  .sublists { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  @media (max-width: 720px) { .sublists { grid-template-columns: 1fr; } }
+  .box { border: 1px solid #111111; background: #fafaf8; padding: 10px; }
+  .box h3 { margin: 0 0 8px 0; font-family: Consolas, monospace; font-size: 11.5px; text-transform: uppercase; border-bottom: 1px solid #111111; padding-bottom: 4px; }
+  .item-row { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid #dcdcd8; font-size: 12px; }
+  .item-row > div, .item-row > select { min-width: 0; max-width: 100%; }
+  .item-row:last-child { border-bottom: none; }
+  .tag { font-family: Consolas, monospace; font-size: 11px; font-weight: 700; padding: 2px 5px; border: 1px solid #111111; background: #ffffff; }
+  .tag.dark { background: #111111; color: #ffffff; }
+  .mini-btn { padding: 3px 7px; font-size: 11px; font-family: Consolas, monospace; }
+  .fq-meta { font-family: Consolas, monospace; font-size: 10.5px; color: #444444; margin-top: 2px; }
+  .empty-note { font-family: Consolas, monospace; font-size: 11.5px; color: #444444; padding: 4px 0; }
+
+  .ctrl { margin-bottom: 11px; }
+  label { display: block; font-family: Consolas, monospace; font-size: 11px; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.2px; }
+  select, input[type=range], input[type=number], input[type=file] {
+    width: 100%; padding: 6px 7px; border: 1px solid #111111; background: #ffffff; color: #111111; border-radius: 0; font-size: 12.5px;
+  }
+  input[type=range] { padding: 4px 0; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 11px 0; }
+  button { cursor: pointer; background: #ffffff; color: #111111; border: 1px solid #111111; padding: 6px 10px; font-size: 11.5px; font-weight: 700; border-radius: 0; font-family: inherit; }
+  button.solid { background: #111111; color: #ffffff; }
+  button:hover { background: #111111; color: #ffffff; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; background: #ffffff; }
+  td, th { border: 1px solid #111111; padding: 6px 8px; text-align: left; }
+  th { background: #111111; color: #ffffff; font-family: Consolas, monospace; font-size: 11px; text-transform: uppercase; }
+  td.val { font-family: Consolas, monospace; font-weight: 700; text-align: right; }
+
+  .formula { margin-top: 11px; padding: 9px 10px; border: 1px solid #111111; background: #ffffff; font-family: Consolas, monospace; font-size: 11px; line-height: 1.5; }
+  .disclaimer { margin-top: 8px; padding: 8px 10px; border: 1px solid #111111; background: #ebebea; font-family: Consolas, monospace; font-size: 11px; line-height: 1.45; }
+  .foot { border-top: 2px solid #111111; padding: 10px 20px; font-family: Consolas, monospace; font-size: 11px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: #ebebea; }
 </style>
 </head>
 <body>
 <div class="sheet">
   <div class="head">
     <div>
-      <h1>FUNKTIONSPROTOTYP 02: WLAN AUSLEUCHTUNG UND FUNKFELDSIMULATION</h1>
-      <div class="sub">COST 231 Multi Wall Modell | Grundriss 24 m x 16 m | Klick setzt Access Point, Rechtsklick entfernt</div>
+      <h1>FUNKTIONSPROTOTYP 02: WLAN-AUSLEUCHTUNG UND FUNKFELDSIMULATION</h1>
+      <div class="sub">COST-231-Multi-Wall-Modell &amp; SINR-Interferenzanalyse | Klick nach Werkzeug (Wand: Ziehen) | Rechtsklick entfernt Objekt</div>
     </div>
     <div class="sub">Julian Henschen (B.Eng.) | henschenjulian@gmail.com</div>
   </div>
+
   <div class="grid">
     <div class="col">
+      <div class="toolbar">
+        <div class="toolgroup">
+          <label>Heatmap-Modus</label>
+          <div class="seg">
+            <button id="modeRssi" onclick="setViewMode('rssi')">RSSI (Signalpegel dBm)</button>
+            <button id="modeSinr" class="solid" onclick="setViewMode('sinr')">SINR (Nutz-/Störabstand dB)</button>
+          </div>
+        </div>
+        <div class="toolgroup">
+          <label>Canvas-Werkzeug</label>
+          <div class="seg">
+            <button id="toolAp" class="solid" onclick="setTool('ap')">AP setzen</button>
+            <button id="toolFq" onclick="setTool('fq')">Funkquelle setzen</button>
+            <button id="toolWall" onclick="setTool('wall')">Wand zeichnen</button>
+            <button id="toolDel" onclick="setTool('del')">Objekt entfernen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="planbar">
+        <div>
+          <label for="planUpload">Eigener Grundriss (PNG / JPG)</label>
+          <input id="planUpload" type="file" accept="image/png,image/jpeg">
+        </div>
+        <div>
+          <label for="floorWidthM">Grundriss-Breite (m)</label>
+          <input id="floorWidthM" type="number" min="10" max="120" step="1" value="24">
+        </div>
+        <div>
+          <button onclick="loadDemoFloorplan()">Demo-Grundriss laden</button>
+        </div>
+      </div>
+
+      <div id="planMsg" class="msgbox"></div>
+
       <canvas id="cv" width="600" height="400"></canvas>
       <div class="scale"></div>
-      <div class="legend"><span>-90 dBm (Schwach)</span><span>-75 dBm</span><span>-65 dBm (Gut)</span><span>-50 dBm</span><span>-30 dBm (Stark)</span></div>
+      <div class="legend" id="legend">
+        <span>0 dB (Gestört)</span><span>10 dB</span><span>20 dB (Gut)</span><span>30 dB</span><span>40 dB (Optimal)</span>
+      </div>
+
+      <div class="sublists">
+        <div class="box">
+          <h3>Access Points (Kanalplanung)</h3>
+          <div id="apList"></div>
+        </div>
+        <div class="box">
+          <h3>Verwendete Funkquellen / Störquellen</h3>
+          <div id="fqList"></div>
+        </div>
+      </div>
     </div>
+
     <div class="col right">
       <div class="ctrl">
-        <label>Frequenzband</label>
-        <select id="freq" onchange="render()">
+        <label for="freq">Frequenzband (WLAN-Planung)</label>
+        <select id="freq" onchange="onBandChange()">
           <option value="2.4">2,4 GHz (L0 = 40,0 dB)</option>
           <option value="5.0" selected>5,0 GHz (L0 = 46,4 dB)</option>
-          <option value="6.0">6,0 GHz Wi Fi 6E (L0 = 48,0 dB)</option>
+          <option value="6.0">6,0 GHz Wi-Fi 6E (L0 = 48,0 dB)</option>
         </select>
       </div>
+
       <div class="ctrl">
-        <label>Sendeleistung EIRP: <strong id="txVal">20 dBm</strong></label>
+        <label for="bw">Kanalbreite &amp; Grundrauschen</label>
+        <select id="bw" onchange="render()">
+          <option value="20" selected>20 MHz (Rauschpegel -95,0 dBm)</option>
+          <option value="40">40 MHz (Rauschpegel -92,0 dBm)</option>
+          <option value="80">80 MHz (Rauschpegel -89,0 dBm)</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="tx">Sendeleistung EIRP (APs): <strong id="txVal">20 dBm</strong></label>
         <input id="tx" type="range" min="10" max="23" value="20" oninput="document.getElementById('txVal').textContent=this.value+' dBm';render()">
       </div>
+
       <div class="ctrl">
-        <label>Wandmaterial</label>
-        <select id="wallMat" onchange="render()">
+        <label for="wallMat">Wandmaterial (Zeichnen / Demo-Wände)</label>
+        <select id="wallMat" onchange="onWallMatChange()">
           <option value="3.5">Trockenbau (3,5 dB pro Wand)</option>
           <option value="9.0" selected>Ziegel / Mauerwerk (9,0 dB pro Wand)</option>
           <option value="18.0">Stahlbeton / Brandschutz (18,0 dB pro Wand)</option>
         </select>
       </div>
+
       <div class="ctrl">
-        <label>Pfadverlustexponent n: <strong id="nVal">2.2</strong></label>
-        <input id="nExp" type="range" min="2.0" max="3.5" step="0.1" value="2.2" oninput="document.getElementById('nVal').textContent=this.value;render()">
+        <label for="nExp">Pfadverlustexponent n: <strong id="nVal">2,2</strong></label>
+        <input id="nExp" type="range" min="2.0" max="3.5" step="0.1" value="2.2" oninput="document.getElementById('nVal').textContent=parseFloat(this.value).toFixed(1).replace('.',',');render()">
       </div>
+
+      <div class="ctrl">
+        <label for="fqTypeSelect">Störquellen-Typ (für „Funkquelle setzen“)</label>
+        <select id="fqTypeSelect"></select>
+      </div>
+
       <div class="btns">
-        <button class="solid" onclick="resetAPs()">Standard (2 APs)</button>
-        <button onclick="aps.pop(); if(aps.length===0) resetAPs(); render();">Letzten AP entfernen</button>
+        <button class="solid" onclick="resetDemoScenario()">Standard-Szenario</button>
+        <button onclick="removeLastAP()">Letzten AP entfernen</button>
+        <button onclick="clearCustomWalls()">Wände löschen</button>
       </div>
+
       <table>
         <tr><th>Kennwert</th><th>Messung</th></tr>
-        <tr><td>Fläche mind. -65 dBm</td><td id="kCov65">0 %</td></tr>
-        <tr><td>Fläche mind. -75 dBm</td><td id="kCov75">0 %</td></tr>
-        <tr><td>Aktive Access Points</td><td id="kAps">2</td></tr>
-        <tr><td>Mittlerer Pegel RSSI</td><td id="kAvg">0 dBm</td></tr>
+        <tr><td>Fläche mind. -65 dBm (RSSI)</td><td class="val" id="kCov65">0 %</td></tr>
+        <tr><td>Fläche mind. -75 dBm (RSSI)</td><td class="val" id="kCov75">0 %</td></tr>
+        <tr><td>Fläche SINR &ge; 20 dB</td><td class="val" id="kSinr20">0 %</td></tr>
+        <tr><td>Mittlerer Pegel RSSI</td><td class="val" id="kAvgRssi">-120,0 dBm</td></tr>
+        <tr><td>Mittleres SINR</td><td class="val" id="kAvgSinr">0,0 dB</td></tr>
+        <tr><td>Aktive Access Points</td><td class="val" id="kAps">0</td></tr>
+        <tr><td>Aktive Funkquellen / Störer</td><td class="val" id="kFqs">0</td></tr>
+        <tr><td>Co-Channel-Konflikte</td><td class="val" id="kConf">0</td></tr>
       </table>
+
       <div class="formula">
-        MODELL: L_ges(d) = 20*log10(f_MHz) - 27,55 + 10*n*log10(d) + sum(k_i * L_Wand)<br>
-        Ausbaustufe: eigener Grundrissimport (PNG/PDF), Kanalplanung, PDF Messprotokoll.
+        MODELL: L_ges(d) = 20*log10(f_MHz) - 27,55 + 10*n*log10(d) + sum(L_Wand_i)<br>
+        SINR(dB) = S_dBm - 10*log10(10^(N_dBm/10) + sum(k_ov * I_mW))<br>
+        Ausbaustufe: PDF-Messprotokoll-Export, Multi-Etagen-Simulation &amp; automatische AP-Kanaloptimierung.
+      </div>
+
+      <div class="disclaimer">
+        // Demo-Grundriss &amp; synthetische Parameter – im Projekt volle Grundriss-Kalibrierung &amp; PDF-Protokoll
       </div>
     </div>
   </div>
+
   <div class="foot">
-    <span>PROTOTYP STATUS: PHYSIKALISCHER FUNKTIONSNACHWEIS</span>
-    <span>DOKUMENT: POC_02_WLAN_HF</span>
+    <span>PROTOTYP STATUS: PHYSIKALISCHER FUNKTIONSNACHWEIS (COST-231 + SINR)</span>
+    <span>DOKUMENT: POC_02_WLAN_HF | INHALT: AUSLEUCHTUNG &amp; FUNKQUELLEN</span>
   </div>
 </div>
+
 <script>
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
-const W = cv.width, H = cv.height, PX_PER_M = 25;
-const walls = [
-  {x1:220,y1:0,x2:220,y2:260},{x1:220,y1:310,x2:220,y2:400},
-  {x1:410,y1:0,x2:410,y2:180},{x1:410,y1:230,x2:410,y2:400},
-  {x1:0,y1:200,x2:160,y2:200},{x1:220,y1:200,x2:360,y2:200}
-];
+const heatCv = document.createElement('canvas');
+const heatCtx = heatCv.getContext('2d');
+
+const CHANNELS = {
+  '2.4': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+  '5.0': [36, 40, 44, 48, 52, 56, 60, 64, 100, 104],
+  '6.0': [1, 5, 9, 13, 17, 21]
+};
+
+const DEFAULT_CHANNELS = {
+  '2.4': [1, 6, 11],
+  '5.0': [36, 40, 44, 48, 52, 56, 60, 64, 100, 104],
+  '6.0': [1, 5, 9, 13, 17, 21]
+};
+
+const BLOCKS_40 = {
+  '5.0': [[36,40],[44,48],[52,56],[60,64],[100,104]],
+  '6.0': [[1,5],[9,13],[17,21]]
+};
+
+const BLOCKS_80 = {
+  '5.0': [[36,40,44,48],[52,56,60,64],[100,104]],
+  '6.0': [[1,5,9,13],[17,21]]
+};
+
+const FQ_CATALOG = {
+  neighbor24: {
+    id: 'neighbor24',
+    label: 'Nachbar-WLAN (2,4 GHz, K6, 18 dBm)',
+    short: 'WLAN 2,4 K6',
+    band: '2.4',
+    ch: 6,
+    bw: 20,
+    eirp: 18,
+    broadband: false,
+    spectralFactor: 1.0
+  },
+  neighbor5: {
+    id: 'neighbor5',
+    label: 'Nachbar-WLAN (5 GHz, K36, 20 dBm)',
+    short: 'WLAN 5,0 K36',
+    band: '5.0',
+    ch: 36,
+    bw: 20,
+    eirp: 20,
+    broadband: false,
+    spectralFactor: 1.0
+  },
+  bt_zigbee: {
+    id: 'bt_zigbee',
+    label: 'Bluetooth / Zigbee-Gateway (2,4 GHz breitbandig, 10 dBm)',
+    short: 'BT/Zigbee 2,4',
+    band: '2.4',
+    ch: null,
+    bw: 80,
+    eirp: 10,
+    broadband: true,
+    spectralFactor: 0.40
+  },
+  microwave: {
+    id: 'microwave',
+    label: 'Industrie-/HF-Störer / Mikrowelle (2,4 GHz impulsartig, 22 dBm)',
+    short: 'HF-Störer 2,4',
+    band: '2.4',
+    ch: null,
+    bw: 80,
+    eirp: 22,
+    broadband: true,
+    spectralFactor: 0.65
+  },
+  dect: {
+    id: 'dect',
+    label: 'DECT / Funkanlage (bandnah/Breitband, 15 dBm)',
+    short: 'DECT/Funk',
+    band: 'all',
+    ch: null,
+    bw: 20,
+    eirp: 15,
+    broadband: true,
+    spectralFactor: 0.15
+  }
+};
+
+let viewMode = 'sinr';
+let toolMode = 'ap';
+let floorWidthM = 24;
+let bgImg = null;
+let walls = [];
 let aps = [];
-function resetAPs(){ aps = [{x:110,y:100},{x:490,y:290}]; render(); }
-function segIntersect(ax,ay,bx,by,cx,cy,dx,dy){
-  const ccw=(p1x,p1y,p2x,p2y,p3x,p3y)=>(p3y-p1y)*(p2x-p1x)>(p2y-p1y)*(p3x-p1x);
-  return (ccw(ax,ay,cx,cy,dx,dy)!==ccw(bx,by,cx,cy,dx,dy))&&(ccw(ax,ay,bx,by,cx,cy)!==ccw(ax,ay,bx,by,dx,dy));
+let interferers = [];
+let wallDragStart = null;
+let wallDragCurr = null;
+
+function fmtDe(num, dec) {
+  return num.toFixed(dec).replace('.', ',');
 }
-function render(){
-  const freqGHz = parseFloat(document.getElementById('freq').value);
-  const tx = parseFloat(document.getElementById('tx').value);
-  const wLoss = parseFloat(document.getElementById('wallMat').value);
-  const nExp = parseFloat(document.getElementById('nExp').value);
-  const L0 = 20*Math.log10(freqGHz*1000) - 27.55;
-  const img = ctx.createImageData(W, H), data = img.data, step = 4;
-  let total=0, cov65=0, cov75=0, sumRssi=0;
-  for (let y=0; y<H; y+=step) {
-    for (let x=0; x<W; x+=step) {
-      let best = -120;
-      for (const ap of aps) {
-        const dM = Math.max(0.5, Math.hypot(x-ap.x, y-ap.y)/PX_PER_M);
-        let hits = 0;
-        for (const w of walls) if (segIntersect(x,y,ap.x,ap.y,w.x1,w.y1,w.x2,w.y2)) hits++;
-        const rssi = tx - (L0 + 10*nExp*Math.log10(dM) + hits*wLoss);
-        if (rssi > best) best = rssi;
+
+function showMsg(text, isErr) {
+  const box = document.getElementById('planMsg');
+  if (!text) {
+    box.textContent = '';
+    box.className = 'msgbox';
+    return;
+  }
+  box.textContent = text;
+  box.className = isErr ? 'msgbox show err' : 'msgbox show';
+}
+
+function getDemoWalls(lossVal, matLabel) {
+  const defs = [
+    [220, 0, 220, 260], [220, 310, 220, 400],
+    [410, 0, 410, 180], [410, 230, 410, 400],
+    [0, 200, 160, 200], [220, 200, 360, 200]
+  ];
+  return defs.map(d => ({ x1: d[0], y1: d[1], x2: d[2], y2: d[3], loss: lossVal, mat: matLabel, isDemo: true }));
+}
+
+function currentWallMatInfo() {
+  const sel = document.getElementById('wallMat');
+  const loss = parseFloat(sel.value);
+  const label = sel.options[sel.selectedIndex].text.split(' (')[0];
+  return { loss, label };
+}
+
+function initFqSelect() {
+  const sel = document.getElementById('fqTypeSelect');
+  sel.innerHTML = '';
+  Object.values(FQ_CATALOG).forEach(spec => {
+    const opt = document.createElement('option');
+    opt.value = spec.id;
+    opt.textContent = spec.label;
+    sel.appendChild(opt);
+  });
+}
+
+function resetDemoScenario() {
+  bgImg = null;
+  cv.width = 600;
+  cv.height = 400;
+  floorWidthM = 24;
+  document.getElementById('floorWidthM').value = 24;
+  document.getElementById('planUpload').value = '';
+  const m = currentWallMatInfo();
+  walls = getDemoWalls(m.loss, m.label);
+  const band = document.getElementById('freq').value;
+  const defs = DEFAULT_CHANNELS[band];
+  aps = [
+    { x: 110, y: 100, ch: defs[0] },
+    { x: 490, y: 290, ch: defs[1] }
+  ];
+  interferers = [
+    { x: 295, y: 110, type: 'neighbor5' },
+    { x: 160, y: 310, type: 'bt_zigbee' },
+    { x: 455, y: 120, type: 'dect' }
+  ];
+  showMsg('', false);
+  render();
+}
+
+function loadDemoFloorplan() {
+  bgImg = null;
+  cv.width = 600;
+  cv.height = 400;
+  floorWidthM = 24;
+  document.getElementById('floorWidthM').value = 24;
+  document.getElementById('planUpload').value = '';
+  const m = currentWallMatInfo();
+  walls = getDemoWalls(m.loss, m.label);
+  aps.forEach(ap => {
+    ap.x = Math.min(cv.width - 20, Math.max(20, ap.x));
+    ap.y = Math.min(cv.height - 20, Math.max(20, ap.y));
+  });
+  interferers.forEach(fq => {
+    fq.x = Math.min(cv.width - 20, Math.max(20, fq.x));
+    fq.y = Math.min(cv.height - 20, Math.max(20, fq.y));
+  });
+  showMsg('Demo-Grundriss (24 m x 16 m) wiederhergestellt.', false);
+  render();
+}
+
+function removeLastAP() {
+  if (aps.length > 0) {
+    aps.pop();
+    render();
+  }
+}
+
+function clearCustomWalls() {
+  walls = [];
+  render();
+}
+
+function setViewMode(mode) {
+  viewMode = mode;
+  document.getElementById('modeRssi').className = mode === 'rssi' ? 'solid' : '';
+  document.getElementById('modeSinr').className = mode === 'sinr' ? 'solid' : '';
+  const leg = document.getElementById('legend');
+  if (mode === 'rssi') {
+    leg.innerHTML = '<span>-90 dBm (Schwach)</span><span>-75 dBm</span><span>-65 dBm (Gut)</span><span>-50 dBm</span><span>-30 dBm (Stark)</span>';
+  } else {
+    leg.innerHTML = '<span>0 dB (Gestört)</span><span>10 dB</span><span>20 dB (Gut)</span><span>30 dB</span><span>40 dB (Optimal)</span>';
+  }
+  render();
+}
+
+function setTool(tool) {
+  toolMode = tool;
+  wallDragStart = null;
+  wallDragCurr = null;
+  document.getElementById('toolAp').className = tool === 'ap' ? 'solid' : '';
+  document.getElementById('toolFq').className = tool === 'fq' ? 'solid' : '';
+  document.getElementById('toolWall').className = tool === 'wall' ? 'solid' : '';
+  document.getElementById('toolDel').className = tool === 'del' ? 'solid' : '';
+}
+
+function onBandChange() {
+  const band = document.getElementById('freq').value;
+  const valid = CHANNELS[band];
+  const defs = DEFAULT_CHANNELS[band];
+  aps.forEach((ap, idx) => {
+    if (!valid.includes(ap.ch)) {
+      ap.ch = defs[idx % defs.length];
+    }
+  });
+  const bwSel = document.getElementById('bw');
+  const opt80 = bwSel.querySelector('option[value="80"]');
+  if (band === '2.4') {
+    if (bwSel.value === '80') bwSel.value = '40';
+    opt80.disabled = true;
+    opt80.textContent = '80 MHz (nur 5 / 6 GHz)';
+  } else {
+    opt80.disabled = false;
+    opt80.textContent = '80 MHz (Rauschpegel -89,0 dBm)';
+  }
+  render();
+}
+
+function onWallMatChange() {
+  const m = currentWallMatInfo();
+  walls.forEach(w => {
+    if (w.isDemo) {
+      w.loss = m.loss;
+      w.mat = m.label;
+    }
+  });
+  render();
+}
+
+function getSubchannels(band, bw, ch) {
+  if (band === '2.4') return [ch];
+  if (bw === 20) return [ch];
+  const blocks = bw === 40 ? BLOCKS_40[band] : BLOCKS_80[band];
+  for (const blk of blocks) {
+    if (blk.includes(ch)) return blk;
+  }
+  return [ch];
+}
+
+function channelOverlap(band, bwA, chA, bwB, chB) {
+  if (chA == null || chB == null) return 0;
+  if (band === '2.4') {
+    const dk = Math.abs(chA - chB);
+    const effBw = Math.max(bwA, bwB);
+    if (effBw <= 20) {
+      const table20 = [1.0, 0.72, 0.40, 0.18, 0.05];
+      return dk < table20.length ? table20[dk] : 0;
+    }
+    const table40 = [1.0, 0.88, 0.75, 0.62, 0.50, 0.38, 0.25, 0.14, 0.05];
+    return dk < table40.length ? table40[dk] : 0;
+  }
+  const subA = getSubchannels(band, bwA, chA);
+  const subB = getSubchannels(band, bwB, chB);
+  let shared = 0;
+  for (const c of subA) {
+    if (subB.includes(c)) shared++;
+  }
+  return shared / subA.length;
+}
+
+function segIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+  const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) => (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x);
+  return (ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy)) &&
+         (ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy));
+}
+
+function distToSeg(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len2 = dx * dx + dy * dy;
+  if (len2 === 0) return Math.hypot(px - x1, py - y1);
+  let t = ((px - x1) * dx + (py - y1) * dy) / len2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function wallLossBetween(ax, ay, bx, by) {
+  let sum = 0;
+  for (let i = 0; i < walls.length; i++) {
+    const w = walls[i];
+    if (segIntersect(ax, ay, bx, by, w.x1, w.y1, w.x2, w.y2)) {
+      sum += w.loss;
+    }
+  }
+  return sum;
+}
+
+function isFqActiveInBand(spec, activeBand) {
+  return spec.band === 'all' || spec.band === activeBand;
+}
+
+function interfererCoupling(spec, activeBand, bwServing, servingCh) {
+  if (!isFqActiveInBand(spec, activeBand)) return 0;
+  if (spec.broadband) return spec.spectralFactor;
+  if (servingCh == null) return 1.0;
+  return channelOverlap(activeBand, bwServing, servingCh, spec.bw, spec.ch);
+}
+
+function heatColor(t) {
+  let r = 0, g = 0, b = 0;
+  if (t < 0.25) {
+    const u = t / 0.25;
+    r = 29 * (1 - u) + 6 * u; g = 78 * (1 - u) + 182 * u; b = 216 * (1 - u) + 212 * u;
+  } else if (t < 0.5) {
+    const u = (t - 0.25) / 0.25;
+    r = 6 * (1 - u) + 34 * u; g = 182 * (1 - u) + 197 * u; b = 212 * (1 - u) + 94 * u;
+  } else if (t < 0.75) {
+    const u = (t - 0.5) / 0.25;
+    r = 34 * (1 - u) + 234 * u; g = 197 * (1 - u) + 179 * u; b = 94 * (1 - u) + 8 * u;
+  } else {
+    const u = (t - 0.75) / 0.25;
+    r = 234 * (1 - u) + 220 * u; g = 179 * (1 - u) + 38 * u; b = 8 * (1 - u) + 38 * u;
+  }
+  return [r | 0, g | 0, b | 0];
+}
+
+function updateLists() {
+  const band = document.getElementById('freq').value;
+  const bandChs = CHANNELS[band];
+
+  const apBox = document.getElementById('apList');
+  if (aps.length === 0) {
+    apBox.innerHTML = '<div class="empty-note">Keine Access Points platziert (0 APs).</div>';
+  } else {
+    apBox.innerHTML = '';
+    aps.forEach((ap, i) => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+
+      const tag = document.createElement('span');
+      tag.className = 'tag dark';
+      tag.textContent = 'AP' + (i + 1);
+
+      const sel = document.createElement('select');
+      bandChs.forEach(ch => {
+        const opt = document.createElement('option');
+        opt.value = ch;
+        opt.textContent = 'Kanal ' + ch;
+        if (ch === ap.ch) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = () => { ap.ch = parseInt(sel.value, 10); render(); };
+
+      const btn = document.createElement('button');
+      btn.className = 'mini-btn';
+      btn.textContent = '×';
+      btn.title = 'AP entfernen';
+      btn.onclick = () => { aps.splice(i, 1); render(); };
+
+      row.appendChild(tag);
+      row.appendChild(sel);
+      row.appendChild(btn);
+      apBox.appendChild(row);
+    });
+  }
+
+  const fqBox = document.getElementById('fqList');
+  if (interferers.length === 0) {
+    fqBox.innerHTML = '<div class="empty-note">Keine Störquellen platziert.</div>';
+  } else {
+    fqBox.innerHTML = '';
+    interferers.forEach((fq, i) => {
+      const spec = FQ_CATALOG[fq.type];
+      const active = isFqActiveInBand(spec, band);
+      const row = document.createElement('div');
+      row.className = 'item-row';
+
+      const tag = document.createElement('span');
+      tag.className = active ? 'tag dark' : 'tag';
+      tag.textContent = 'FQ' + (i + 1);
+
+      const mid = document.createElement('div');
+      const sel = document.createElement('select');
+      Object.values(FQ_CATALOG).forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.label;
+        if (s.id === fq.type) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = () => { fq.type = sel.value; render(); };
+
+      const meta = document.createElement('div');
+      meta.className = 'fq-meta';
+      meta.textContent = active ? 'Aktiv im gewählten Band' : 'Anderes Frequenzband (0 dB Störung)';
+
+      mid.appendChild(sel);
+      mid.appendChild(meta);
+
+      const btn = document.createElement('button');
+      btn.className = 'mini-btn';
+      btn.textContent = '×';
+      btn.title = 'Funkquelle entfernen';
+      btn.onclick = () => { interferers.splice(i, 1); render(); };
+
+      row.appendChild(tag);
+      row.appendChild(mid);
+      row.appendChild(btn);
+      fqBox.appendChild(row);
+    });
+  }
+}
+
+function countCoChannelConflicts(band, bw) {
+  let conflicts = 0;
+  for (let i = 0; i < aps.length; i++) {
+    for (let j = i + 1; j < aps.length; j++) {
+      if (channelOverlap(band, bw, aps[i].ch, bw, aps[j].ch) >= 0.4) {
+        conflicts++;
       }
-      total++; sumRssi += best;
-      if (best >= -65) cov65++;
-      if (best >= -75) cov75++;
-      // Functional RF heatmap color scale (blue = weak -> cyan -> green -> yellow -> red = strong)
-      const t = Math.max(0, Math.min(1, (best + 90) / 60));
-      let r=0, g=0, b=0;
-      if (t < 0.25) { const u=t/0.25; r=29*(1-u)+6*u; g=78*(1-u)+182*u; b=216*(1-u)+212*u; }
-      else if (t < 0.5) { const u=(t-0.25)/0.25; r=6*(1-u)+34*u; g=182*(1-u)+197*u; b=212*(1-u)+94*u; }
-      else if (t < 0.75) { const u=(t-0.5)/0.25; r=34*(1-u)+234*u; g=197*(1-u)+179*u; b=94*(1-u)+8*u; }
-      else { const u=(t-0.75)/0.25; r=234*(1-u)+220*u; g=179*(1-u)+38*u; b=8*(1-u)+38*u; }
-      for (let dy=0; dy<step && y+dy<H; dy++) {
-        for (let dx=0; dx<step && x+dx<W; dx++) {
-          const idx = ((y+dy)*W + (x+dx))*4;
-          data[idx]=r|0; data[idx+1]=g|0; data[idx+2]=b|0; data[idx+3]=245;
+    }
+    for (let k = 0; k < interferers.length; k++) {
+      const spec = FQ_CATALOG[interferers[k].type];
+      if (!spec.broadband && isFqActiveInBand(spec, band)) {
+        if (channelOverlap(band, bw, aps[i].ch, spec.bw, spec.ch) >= 0.4) {
+          conflicts++;
         }
       }
     }
   }
-  ctx.putImageData(img, 0, 0);
-  // Subtle technical grid
-  ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 1;
-  for (let gx=0; gx<W; gx+=50){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,H); ctx.stroke(); }
-  for (let gy=0; gy<H; gy+=50){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
-  // Heavy black architectural walls
-  ctx.strokeStyle = '#000000'; ctx.lineWidth = 5;
-  for (const w of walls) { ctx.beginPath(); ctx.moveTo(w.x1,w.y1); ctx.lineTo(w.x2,w.y2); ctx.stroke(); }
-  // Square industrial AP markers
-  aps.forEach((ap, i) => {
-    ctx.fillStyle = '#111111'; ctx.fillRect(ap.x-13, ap.y-10, 26, 20);
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(ap.x-13, ap.y-10, 26, 20);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px Consolas, monospace'; ctx.textAlign = 'center';
-    ctx.fillText('AP'+(i+1), ap.x, ap.y+4);
-  });
-  document.getElementById('kCov65').textContent = Math.round(100*cov65/total) + ' %';
-  document.getElementById('kCov75').textContent = Math.round(100*cov75/total) + ' %';
-  document.getElementById('kAps').textContent = aps.length;
-  document.getElementById('kAvg').textContent = (sumRssi/total).toFixed(1) + ' dBm';
+  return conflicts;
 }
-cv.addEventListener('click', (e) => {
+
+function render() {
+  const W = cv.width, H = cv.height;
+  heatCv.width = W;
+  heatCv.height = H;
+  const PX_PER_M = W / floorWidthM;
+
+  const band = document.getElementById('freq').value;
+  const freqGHz = parseFloat(band);
+  const bw = parseInt(document.getElementById('bw').value, 10);
+  const tx = parseFloat(document.getElementById('tx').value);
+  const nExp = parseFloat(document.getElementById('nExp').value);
+
+  const L0 = 20 * Math.log10(freqGHz * 1000) - 27.55;
+  const noiseDbm = -95 + 10 * Math.log10(bw / 20);
+  const noiseMw = Math.pow(10, noiseDbm / 10);
+
+  const img = heatCtx.createImageData(W, H);
+  const data = img.data;
+  const step = 4;
+  const alphaVal = bgImg ? 165 : 240;
+
+  let total = 0, cov65 = 0, cov75 = 0, sinr20 = 0, sumRssi = 0, sumSinr = 0;
+  const apRssiBuf = new Float64Array(aps.length);
+
+  for (let y = 0; y < H; y += step) {
+    for (let x = 0; x < W; x += step) {
+      let bestRssi = -120;
+      let bestIdx = -1;
+
+      for (let i = 0; i < aps.length; i++) {
+        const ap = aps[i];
+        const dM = Math.max(0.5, Math.hypot(x - ap.x, y - ap.y) / PX_PER_M);
+        const wLoss = wallLossBetween(x, y, ap.x, ap.y);
+        const rssi = tx - (L0 + 10 * nExp * Math.log10(dM) + wLoss);
+        apRssiBuf[i] = rssi;
+        if (rssi > bestRssi) {
+          bestRssi = rssi;
+          bestIdx = i;
+        }
+      }
+
+      let intMw = 0;
+      const servingCh = bestIdx >= 0 ? aps[bestIdx].ch : null;
+
+      for (let j = 0; j < aps.length; j++) {
+        if (j === bestIdx) continue;
+        const ov = channelOverlap(band, bw, servingCh, bw, aps[j].ch);
+        if (ov > 0) {
+          intMw += ov * Math.pow(10, apRssiBuf[j] / 10);
+        }
+      }
+
+      for (let k = 0; k < interferers.length; k++) {
+        const fq = interferers[k];
+        const spec = FQ_CATALOG[fq.type];
+        const coup = interfererCoupling(spec, band, bw, servingCh);
+        if (coup > 0) {
+          const fqFreqGHz = spec.band === 'all' ? freqGHz : parseFloat(spec.band);
+          const fqL0 = 20 * Math.log10(fqFreqGHz * 1000) - 27.55;
+          const dM = Math.max(0.5, Math.hypot(x - fq.x, y - fq.y) / PX_PER_M);
+          const wLoss = wallLossBetween(x, y, fq.x, fq.y);
+          const fqRssi = spec.eirp - (fqL0 + 10 * nExp * Math.log10(dM) + wLoss);
+          intMw += coup * Math.pow(10, fqRssi / 10);
+        }
+      }
+
+      const sinr = bestIdx >= 0
+        ? (bestRssi - 10 * Math.log10(noiseMw + intMw))
+        : (-120 - 10 * Math.log10(noiseMw + intMw));
+
+      total++;
+      sumRssi += bestRssi;
+      sumSinr += sinr;
+      if (bestRssi >= -65) cov65++;
+      if (bestRssi >= -75) cov75++;
+      if (bestIdx >= 0 && sinr >= 20) sinr20++;
+
+      const val = viewMode === 'rssi' ? bestRssi : sinr;
+      const t = viewMode === 'rssi'
+        ? Math.max(0, Math.min(1, (val + 90) / 60))
+        : Math.max(0, Math.min(1, val / 40));
+      const [r, g, b] = heatColor(t);
+
+      for (let dy = 0; dy < step && y + dy < H; dy++) {
+        for (let dx = 0; dx < step && x + dx < W; dx++) {
+          const idx = ((y + dy) * W + (x + dx)) * 4;
+          data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = alphaVal;
+        }
+      }
+    }
+  }
+
+  heatCtx.putImageData(img, 0, 0);
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  if (bgImg) {
+    ctx.drawImage(bgImg, 0, 0, W, H);
+  }
+  ctx.drawImage(heatCv, 0, 0);
+
+  // Subtle technical meter grid (2 m spacing)
+  const gridStepPx = Math.max(20, PX_PER_M * 2);
+  ctx.strokeStyle = 'rgba(0,0,0,0.14)';
+  ctx.lineWidth = 1;
+  for (let gx = gridStepPx; gx < W; gx += gridStepPx) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+  }
+  for (let gy = gridStepPx; gy < H; gy += gridStepPx) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  }
+
+  // Architectural walls (width scales subtly with dB attenuation)
+  for (const w of walls) {
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = w.loss >= 15 ? 7 : (w.loss >= 7 ? 5 : 3);
+    ctx.setLineDash(w.loss < 5 ? [7, 4] : []);
+    ctx.beginPath();
+    ctx.moveTo(w.x1, w.y1);
+    ctx.lineTo(w.x2, w.y2);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Wall rubber-band preview while drawing
+  if (wallDragStart && wallDragCurr) {
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(wallDragStart.x, wallDragStart.y);
+    ctx.lineTo(wallDragCurr.x, wallDragCurr.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // External radio / interference source markers (monochrome diamond with dashed border)
+  interferers.forEach((fq, i) => {
+    const spec = FQ_CATALOG[fq.type];
+    const active = isFqActiveInBand(spec, band);
+    ctx.save();
+    ctx.globalAlpha = active ? 1.0 : 0.55;
+    ctx.translate(fq.x, fq.y);
+
+    // Diamond shape
+    ctx.beginPath();
+    ctx.moveTo(0, -15);
+    ctx.lineTo(18, 0);
+    ctx.lineTo(0, 15);
+    ctx.lineTo(-18, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 2]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#111111';
+    ctx.font = 'bold 10px Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('FQ' + (i + 1), 0, 3.5);
+    ctx.restore();
+  });
+
+  // Square industrial AP markers with channel label
+  aps.forEach((ap, i) => {
+    const label = 'AP' + (i + 1) + ' K' + ap.ch;
+    ctx.font = 'bold 10.5px Consolas, monospace';
+    const boxW = Math.max(48, ctx.measureText(label).width + 10);
+    const boxH = 20;
+    ctx.fillStyle = '#111111';
+    ctx.fillRect(ap.x - boxW / 2, ap.y - boxH / 2, boxW, boxH);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(ap.x - boxW / 2, ap.y - boxH / 2, boxW, boxH);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, ap.x, ap.y + 3.5);
+  });
+
+  // Scale bar overlay in bottom-left
+  const barPx = Math.min(120, Math.round(PX_PER_M * 4));
+  const barMeters = barPx / PX_PER_M;
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.fillRect(8, H - 28, barPx + 14, 20);
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(8, H - 28, barPx + 14, 20);
+  ctx.beginPath();
+  ctx.moveTo(15, H - 14);
+  ctx.lineTo(15 + barPx, H - 14);
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#111111';
+  ctx.font = 'bold 10px Consolas, monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(fmtDe(barMeters, 1) + ' m', 15, H - 17);
+
+  // KPIs
+  const activeFqCount = interferers.filter(fq => isFqActiveInBand(FQ_CATALOG[fq.type], band)).length;
+  const conflicts = countCoChannelConflicts(band, bw);
+
+  if (aps.length === 0) {
+    document.getElementById('kCov65').textContent = '0 %';
+    document.getElementById('kCov75').textContent = '0 %';
+    document.getElementById('kSinr20').textContent = '0 %';
+    document.getElementById('kAvgRssi').textContent = '-120,0 dBm';
+    document.getElementById('kAvgSinr').textContent = fmtDe(sumSinr / total, 1) + ' dB';
+  } else {
+    document.getElementById('kCov65').textContent = Math.round(100 * cov65 / total) + ' %';
+    document.getElementById('kCov75').textContent = Math.round(100 * cov75 / total) + ' %';
+    document.getElementById('kSinr20').textContent = Math.round(100 * sinr20 / total) + ' %';
+    document.getElementById('kAvgRssi').textContent = fmtDe(sumRssi / total, 1) + ' dBm';
+    document.getElementById('kAvgSinr').textContent = fmtDe(sumSinr / total, 1) + ' dB';
+  }
+  document.getElementById('kAps').textContent = aps.length;
+  document.getElementById('kFqs').textContent = activeFqCount + ' / ' + interferers.length + ' (im Band)';
+  document.getElementById('kConf').textContent = conflicts;
+
+  updateLists();
+}
+
+function canvasPos(e) {
   const r = cv.getBoundingClientRect();
-  aps.push({ x:(e.clientX-r.left)*(W/r.width), y:(e.clientY-r.top)*(H/r.height) });
+  return {
+    x: (e.clientX - r.left) * (cv.width / r.width),
+    y: (e.clientY - r.top) * (cv.height / r.height)
+  };
+}
+
+function removeNearestAt(pt) {
+  const maxDist = 24;
+  let bestDist = maxDist;
+  let bestKind = null;
+  let bestIdx = -1;
+
+  aps.forEach((ap, i) => {
+    const d = Math.hypot(pt.x - ap.x, pt.y - ap.y);
+    if (d < bestDist) { bestDist = d; bestKind = 'ap'; bestIdx = i; }
+  });
+
+  interferers.forEach((fq, i) => {
+    const d = Math.hypot(pt.x - fq.x, pt.y - fq.y);
+    if (d < bestDist) { bestDist = d; bestKind = 'fq'; bestIdx = i; }
+  });
+
+  walls.forEach((w, i) => {
+    const d = distToSeg(pt.x, pt.y, w.x1, w.y1, w.x2, w.y2);
+    if (d < bestDist) { bestDist = d; bestKind = 'wall'; bestIdx = i; }
+  });
+
+  if (bestKind === 'ap') aps.splice(bestIdx, 1);
+  else if (bestKind === 'fq') interferers.splice(bestIdx, 1);
+  else if (bestKind === 'wall') walls.splice(bestIdx, 1);
+  else return false;
+
+  render();
+  return true;
+}
+
+cv.addEventListener('mousedown', (e) => {
+  if (e.button !== 0) return;
+  const pt = canvasPos(e);
+  if (toolMode === 'wall') {
+    wallDragStart = pt;
+    wallDragCurr = pt;
+  } else if (toolMode === 'ap') {
+    const band = document.getElementById('freq').value;
+    const defs = DEFAULT_CHANNELS[band];
+    const ch = defs[aps.length % defs.length];
+    aps.push({ x: pt.x, y: pt.y, ch });
+    render();
+  } else if (toolMode === 'fq') {
+    const type = document.getElementById('fqTypeSelect').value;
+    interferers.push({ x: pt.x, y: pt.y, type });
+    render();
+  } else if (toolMode === 'del') {
+    removeNearestAt(pt);
+  }
+});
+
+cv.addEventListener('mousemove', (e) => {
+  if (toolMode === 'wall' && wallDragStart) {
+    wallDragCurr = canvasPos(e);
+    render();
+  }
+});
+
+window.addEventListener('mouseup', (e) => {
+  if (e.button !== 0) return;
+  if (toolMode === 'wall' && wallDragStart) {
+    const raw = canvasPos(e);
+    const end = {
+      x: Math.max(0, Math.min(cv.width, raw.x)),
+      y: Math.max(0, Math.min(cv.height, raw.y))
+    };
+    if (Math.hypot(end.x - wallDragStart.x, end.y - wallDragStart.y) >= 10) {
+      const m = currentWallMatInfo();
+      walls.push({
+        x1: Math.round(wallDragStart.x),
+        y1: Math.round(wallDragStart.y),
+        x2: Math.round(end.x),
+        y2: Math.round(end.y),
+        loss: m.loss,
+        mat: m.label,
+        isDemo: false
+      });
+    }
+    wallDragStart = null;
+    wallDragCurr = null;
+    render();
+  }
+});
+
+cv.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  wallDragStart = null;
+  wallDragCurr = null;
+  const pt = canvasPos(e);
+  removeNearestAt(pt);
+});
+
+document.getElementById('floorWidthM').addEventListener('input', (e) => {
+  const val = parseFloat(e.target.value);
+  if (Number.isNaN(val) || val < 10 || val > 120) {
+    showMsg('Ungültige Grundriss-Breite: Bitte einen Wert zwischen 10 m und 120 m eingeben.', true);
+    return;
+  }
+  floorWidthM = val;
+  showMsg('', false);
   render();
 });
-cv.addEventListener('contextmenu', (e) => { e.preventDefault(); if(aps.length>1){ aps.pop(); render(); } });
-resetAPs();
+
+document.getElementById('planUpload').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const isPngOrJpg = file.type === 'image/png' || file.type === 'image/jpeg' || /\.(png|jpe?g)$/i.test(file.name);
+  if (!isPngOrJpg) {
+    e.target.value = '';
+    showMsg('Ungültiges Dateiformat („' + file.name + '“). Bitte ausschließlich PNG- oder JPG-Grundrisse hochladen.', true);
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      bgImg = img;
+      const targetH = Math.max(240, Math.min(540, Math.round(600 * img.height / img.width)));
+      cv.width = 600;
+      cv.height = targetH;
+      walls = [];
+      aps.forEach(ap => {
+        ap.x = Math.min(cv.width - 20, Math.max(20, ap.x));
+        ap.y = Math.min(cv.height - 20, Math.max(20, ap.y));
+      });
+      interferers.forEach(fq => {
+        fq.x = Math.min(cv.width - 20, Math.max(20, fq.x));
+        fq.y = Math.min(cv.height - 20, Math.max(20, fq.y));
+      });
+      showMsg('Grundriss „' + file.name + '“ geladen (' + img.width + ' × ' + img.height + ' px). Demo-Wände entfernt – Wände können direkt gezeichnet werden.', false);
+      render();
+    };
+    img.onerror = () => {
+      showMsg('Fehler beim Dekodieren der Bilddatei. Bitte eine gültige PNG- oder JPG-Datei wählen.', true);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+initFqSelect();
+resetDemoScenario();
 </script>
 </body>
 </html>
