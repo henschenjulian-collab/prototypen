@@ -3,37 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Funktionsprototyp 01 | Sprachassistent ÖPNV | Julian Henschen</title>
+<title>Funktionsprototyp 01 | rnv KI-Voicebot (Sprache &amp; Text) | Julian Henschen</title>
 <style>
   * { box-sizing:border-box; }
-  body { margin:0; background:#f5f5f3; color:#111111; font-family: 'Segoe UI', Arial, sans-serif; padding:24px; }
-  .sheet { max-width:1040px; margin:0 auto; background:#ffffff; border:2px solid #111111; }
+  body { margin:0; background:#f5f5f3; color:#111111; font-family:'Segoe UI', Arial, sans-serif; padding:24px; }
+  .sheet { max-width:1080px; margin:0 auto; background:#ffffff; border:2px solid #111111; }
   .head { background:#111111; color:#ffffff; padding:16px 20px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; }
   .head h1 { margin:0; font-size:19px; font-weight:700; letter-spacing:0.3px; }
   .head .sub { font-family:Consolas, monospace; font-size:12px; color:#cccccc; }
   .bar { border-bottom:2px solid #111111; background:#ebebea; padding:10px 20px; font-family:Consolas, monospace; font-size:12px; }
+  .voice-strip { border-bottom:2px solid #111111; padding:12px 20px; background:#ffffff; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .call-status { display:flex; align-items:center; gap:10px; font-family:Consolas, monospace; font-size:12.5px; font-weight:700; }
+  .dot { width:12px; height:12px; background:#666666; display:inline-block; border:1px solid #111111; }
+  .dot.listen { background:#dc2626; }
+  .dot.speak { background:#16a34a; }
   .grid { display:grid; grid-template-columns:1.35fr 1fr; }
-  @media (max-width:840px){ .grid{ grid-template-columns:1fr; } }
+  @media (max-width:860px){ .grid{ grid-template-columns:1fr; } }
   .col { padding:18px 20px; }
   .col.right { border-left:2px solid #111111; background:#fafaf8; }
-  @media (max-width:840px){ .col.right{ border-left:none; border-top:2px solid #111111; } }
-  .log { height:320px; overflow-y:auto; border:1px solid #111111; background:#ffffff; padding:12px; font-size:13.5px; line-height:1.45; }
+  @media (max-width:860px){ .col.right{ border-left:none; border-top:2px solid #111111; } }
+  .log { height:320px; overflow-y:auto; border:1px solid #111111; background:#ffffff; padding:12px; font-size:13.5px; line-height:1.48; }
   .entry { margin-bottom:10px; padding:8px 10px; border:1px solid #111111; }
   .entry.bot { background:#f2f2f0; }
   .entry.user { background:#111111; color:#ffffff; }
   .entry.sys { background:#ffffff; border:2px dashed #111111; font-family:Consolas, monospace; font-size:12px; }
+  .demo-note { margin-top:6px; padding-top:5px; border-top:1px dashed #666666; font-family:Consolas, monospace; font-size:11px; color:#444444; }
   .role { font-family:Consolas, monospace; font-size:11px; text-transform:uppercase; margin-bottom:3px; opacity:0.75; }
   .presets { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
-  button { cursor:pointer; background:#ffffff; color:#111111; border:1px solid #111111; padding:7px 11px; font-size:12.5px; font-weight:600; border-radius:0; }
+  button { cursor:pointer; background:#ffffff; color:#111111; border:1px solid #111111; padding:8px 12px; font-size:12.5px; font-weight:700; border-radius:0; }
   button:hover { background:#111111; color:#ffffff; }
   button.solid { background:#111111; color:#ffffff; }
-  button.solid:hover { background:#333333; }
+  button.mic { background:#dc2626; color:#ffffff; border-color:#111111; }
+  button.mic.active { background:#991b1b; }
   .row { display:flex; gap:6px; }
   input { flex:1; border:1px solid #111111; padding:8px 10px; font-size:13.5px; background:#ffffff; color:#111111; border-radius:0; }
   table { width:100%; border-collapse:collapse; margin-bottom:14px; font-size:12.5px; }
   td, th { border:1px solid #111111; padding:7px 9px; text-align:left; }
   th { background:#111111; color:#ffffff; font-family:Consolas, monospace; font-size:11px; text-transform:uppercase; }
-  pre { border:1px solid #111111; background:#111111; color:#f5f5f3; padding:12px; font-family:Consolas, monospace; font-size:11.5px; overflow:auto; max-height:230px; margin:0; }
+  pre { border:1px solid #111111; background:#111111; color:#f5f5f3; padding:12px; font-family:Consolas, monospace; font-size:11.5px; overflow:auto; max-height:220px; margin:0; }
   .foot { border-top:2px solid #111111; padding:10px 20px; font-family:Consolas, monospace; font-size:11px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#ebebea; }
 </style>
 </head>
@@ -41,91 +48,253 @@
 <div class="sheet">
   <div class="head">
     <div>
-      <h1>FUNKTIONSPROTOTYP 01: SPRACHASSISTENT ÖPNV</h1>
-      <div class="sub">Deterministische Schnittstellenanbindung | Synthetische Testdaten | Offline lauffähig</div>
+      <h1>FUNKTIONSPROTOTYP 01: rnv KI-VOICEBOT (SPRACHE + TEXT)</h1>
+      <div class="sub">Verbundgebiet: Mannheim, Heidelberg, Ludwigshafen, Rhein-Neckar | Echte Spracheingabe &amp; Sprachausgabe</div>
     </div>
     <div class="sub">Julian Henschen (B.Eng.) | henschenjulian@gmail.com</div>
   </div>
-  <div class="bar">TRANSPARENZHINWEIS (EU AI ACT ART. 50): Automatische Ansage zu Gesprächsbeginn, kein Modelltraining auf Anruferdaten, jederzeit Übergabe an Mitarbeitende.</div>
+  <div class="bar">TRANSPARENZHINWEIS (EU AI ACT ART. 50): Automatische Ansage zu Gesprächsbeginn, EU-Hosting ohne Modelltraining auf Anruferdaten, jederzeit Übergabe an Mitarbeitende.</div>
+
+  <div class="voice-strip">
+    <div class="call-status">
+      <span id="statusDot" class="dot"></span>
+      <span id="statusTxt">VOICEBOT BEREIT (MIKROFON ODER TEXT NUTZEN)</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="btnMic" class="mic" onclick="toggleMic()">SPRECHEN (MIKROFON)</button>
+      <button id="btnTts" class="solid" onclick="toggleTts()">SPRACHAUSGABE: EIN</button>
+      <button onclick="stopAudio()">AUDIO STOPPEN</button>
+    </div>
+  </div>
+
   <div class="grid">
     <div class="col">
       <div id="chat" class="log"></div>
       <div class="presets">
-        <button onclick="sendText('Wann faehrt die nächste Bahn von Mannheim Hbf nach Heidelberg?')">Fahrplan Mannheim / HD</button>
-        <button onclick="sendText('Gibt es Störungen auf Linie 5?')">Störung Linie 5</button>
-        <button onclick="sendText('Wie kündige ich das Deutschlandticket?')">Deutschlandticket</button>
-        <button onclick="sendText('Bitte mit einem Mitarbeiter verbinden')">Übergabe Leitstelle</button>
+        <button onclick="handleQuery('Wann fährt die nächste Bahn von Mannheim Hauptbahnhof nach Heidelberg?')">Mannheim Hbf → Heidelberg</button>
+        <button onclick="handleQuery('Wann fährt die Bahn ab Ludwigshafen Berliner Platz?')">Ludwigshafen Berliner Platz</button>
+        <button onclick="handleQuery('Gibt es Störungen auf der Linie 5?')">Störung Linie 5</button>
+        <button onclick="handleQuery('Wie kündige ich mein Deutschlandticket?')">Deutschlandticket</button>
+        <button onclick="handleQuery('Bitte mit einem Mitarbeiter verbinden')">Übergabe Leitstelle</button>
       </div>
       <div class="row">
-        <input id="inp" type="text" placeholder="Anfrage testen (z. B. Fahrplan, Störung, Ticket)..." onkeydown="if(event.key==='Enter')sendInput()">
-        <button class="solid" onclick="sendInput()">PRÜFEN</button>
+        <input id="inp" type="text" placeholder="Alternativ als Text eingeben (z. B. Paradeplatz Mannheim, Linie 5, Ticket)..." onkeydown="if(event.key==='Enter')sendInput()">
+        <button class="solid" onclick="sendInput()">SENDEN</button>
       </div>
     </div>
+
     <div class="col right">
       <table>
         <tr><th>Messwert</th><th>Status</th></tr>
+        <tr><td>Modus</td><td id="kMode">Sprache + Text</td></tr>
         <tr><td>Simulierte Latenz</td><td id="kLat">bereit</td></tr>
-        <tr><td>Erkennungssicherheit</td><td id="kConf">bereit</td></tr>
-        <tr><td>Datenhaltung</td><td>EU Server / Zero Retention</td></tr>
-        <tr><td>Geschätzte API Kosten</td><td>ca. 0,06 EUR pro Minute</td></tr>
+        <tr><td>Gebietsprüfung</td><td id="kZone">rnv-Netz (MA / HD / LU)</td></tr>
+        <tr><td>Datenhaltung</td><td>EU-Server / Zero Retention</td></tr>
+        <tr><td>Geschätzte API-Kosten</td><td>ca. 0,06 EUR pro Minute</td></tr>
       </table>
-      <div style="font-family:Consolas,monospace;font-size:11px;margin-bottom:6px;text-transform:uppercase;">Schnittstellen Protokoll (Verhindert freie KI Erfindung):</div>
-      <pre id="audit">Warte auf Eingabe...</pre>
+      <div style="font-family:Consolas,monospace;font-size:11px;margin-bottom:6px;text-transform:uppercase;">Schnittstellen-Protokoll (Deterministischer API-Abgleich):</div>
+      <pre id="audit">Bereit für Spracheingabe oder Textanfrage...</pre>
     </div>
   </div>
+
   <div class="foot">
-    <span>PROTOTYP STATUS: FUNKTIONSNACHWEIS (SYNTHETISCHE DATEN)</span>
-    <span>DOKUMENT: POC_01_VOICEBOT</span>
+    <span>STATUS: VOICEBOT-FUNKTIONSPROTOTYP (BEGRENZTER DEMO-DATENSATZ FÜR rnv)</span>
+    <span>DOKUMENT: POC_01_RNV_VOICEBOT</span>
   </div>
 </div>
+
 <script>
-const db = {
-  timetable: { route: "Mannheim Hbf nach Heidelberg Bismarckplatz", line: "Linie 5", next: ["13:14 Uhr (pünktlich, Gleis 2)", "13:24 Uhr (+3 Min., Gleis 2)"], duration: "42 Min." },
-  disruption: { line: "Linie 5", status: "Eingeschränkt", detail: "Testmeldung: Bauarbeiten Seckenheim, ca. 5 Minuten Verzögerung bis 16:00 Uhr." },
-  ticket: { topic: "Deutschlandticket", rule: "Kündigung monatlich bis zum 10. des Monats zum Monatsende im Kundenportal oder schriftlich." }
+let ttsEnabled = true;
+let listening = false;
+let recognition = null;
+
+// Demo-Datensatz strikt für das echte rnv-Gebiet (Mannheim, Heidelberg, Ludwigshafen, Weinheim, Viernheim)
+const rnvRoutes = {
+  "mannheim_heidelberg": {
+    label: "Mannheim Hbf → Heidelberg Bismarckplatz (Linie 5)",
+    next: "13:14 Uhr (pünktlich, Gleis 2) und 13:24 Uhr (+3 Min., Gleis 2)",
+    duration: "42 Minuten"
+  },
+  "paradeplatz": {
+    label: "Mannheim Paradeplatz (Linien 1, 2, 3, 4, 5, 6, 7)",
+    next: "Linie 1 Richtung Schönau in 3 Min., Linie 5 Richtung Heidelberg in 6 Min.",
+    duration: "Takt 5 bis 10 Minuten"
+  },
+  "ludwigshafen": {
+    label: "Ludwigshafen Berliner Platz (Linien 4, 6, 7, 10)",
+    next: "Linie 4 Richtung Mannheim Hbf in 4 Min., Linie 6 Richtung Rheingönheim in 8 Min.",
+    duration: "Takt 10 Minuten"
+  },
+  "heidelberg": {
+    label: "Heidelberg Bismarckplatz (Linien 5, 21, 22, 23, 26)",
+    next: "Linie 22 Richtung Eppelheim in 2 Min., Linie 5 Richtung Mannheim in 7 Min.",
+    duration: "Takt 5 bis 10 Minuten"
+  }
 };
-function addMsg(cls, role, txt){
+
+function setStatus(mode, text){
+  const dot = document.getElementById('statusDot');
+  dot.className = 'dot' + (mode ? ' ' + mode : '');
+  document.getElementById('statusTxt').textContent = text;
+}
+
+function speakText(txt){
+  if (!ttsEnabled || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = 'de-DE';
+  u.rate = 1.02;
+  u.onstart = () => setStatus('speak', 'VOICEBOT SPRICHT...');
+  u.onend = () => setStatus('', 'VOICEBOT BEREIT');
+  window.speechSynthesis.speak(u);
+}
+
+function stopAudio(){
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (recognition && listening) { recognition.stop(); listening = false; }
+  setStatus('', 'VOICEBOT BEREIT');
+}
+
+function toggleTts(){
+  ttsEnabled = !ttsEnabled;
+  document.getElementById('btnTts').textContent = 'SPRACHAUSGABE: ' + (ttsEnabled ? 'EIN' : 'AUS');
+  if (!ttsEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+function toggleMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    addMsg('sys', 'Browser-Hinweis', 'Spracherkennung (Web Speech API) wird von diesem Browser nicht unterstützt. Bitte Edge oder Chrome nutzen oder Text unten eingeben.', '');
+    return;
+  }
+  if (listening && recognition) { recognition.stop(); return; }
+  recognition = new SR();
+  recognition.lang = 'de-DE';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.onstart = () => {
+    listening = true;
+    document.getElementById('btnMic').classList.add('active');
+    document.getElementById('btnMic').textContent = 'HÖRT ZU... (STOPP)';
+    setStatus('listen', 'MIKROFON AKTIV – BITTE SPRECHEN...');
+  };
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    handleQuery(transcript, true);
+  };
+  recognition.onerror = (e) => {
+    addMsg('sys', 'Mikrofon', 'Spracheingabe konnte nicht gestartet werden (' + e.error + '). Bitte Mikrofon-Zugriff im Browser erlauben.', '');
+  };
+  recognition.onend = () => {
+    listening = false;
+    document.getElementById('btnMic').classList.remove('active');
+    document.getElementById('btnMic').textContent = 'SPRECHEN (MIKROFON)';
+    setStatus('', 'VOICEBOT BEREIT');
+  };
+  recognition.start();
+}
+
+function addMsg(cls, role, txt, demoNote){
   const c = document.getElementById('chat');
   const d = document.createElement('div');
   d.className = 'entry ' + cls;
-  d.innerHTML = `<div class="role">${role}</div><div></div>`;
-  d.lastChild.textContent = txt;
+  const rDiv = document.createElement('div'); rDiv.className = 'role'; rDiv.textContent = role;
+  const tDiv = document.createElement('div'); tDiv.textContent = txt;
+  d.appendChild(rDiv); d.appendChild(tDiv);
+  if (demoNote) {
+    const nDiv = document.createElement('div'); nDiv.className = 'demo-note'; nDiv.textContent = demoNote;
+    d.appendChild(nDiv);
+  }
   c.appendChild(d);
   c.scrollTop = c.scrollHeight;
 }
-addMsg('bot', 'System', 'Guten Tag. Sie sprechen mit dem digitalen Sprachassistenten im Testbetrieb. Wobei kann ich Ihnen helfen, etwa bei Fahrplänen, Störungen oder Tickets?');
-function sendInput(){ const i=document.getElementById('inp'); if(!i.value.trim())return; sendText(i.value.trim()); i.value=''; }
-function sendText(text){
-  addMsg('user', 'Anrufer', text);
+
+addMsg('bot', 'rnv Voicebot', 'Guten Tag bei der Rhein-Neckar-Verkehr GmbH. Sie sprechen mit dem digitalen Sprachassistenten. Nennen Sie gerne Ihre Haltestelle im Raum Mannheim, Heidelberg oder Ludwigshafen, eine Linie oder Ihr Anliegen.', '// Demo-Modus: Sprechen Sie über den roten Mikrofon-Knopf oder tippen Sie unten.');
+
+function sendInput(){
+  const i = document.getElementById('inp');
+  if (!i.value.trim()) return;
+  handleQuery(i.value.trim(), false);
+  i.value = '';
+}
+
+function handleQuery(text, viaVoice=false){
+  addMsg('user', viaVoice ? 'Anrufer (Sprache)' : 'Anrufer (Text)', text, '');
   const low = text.toLowerCase();
-  const lat = Math.floor(390 + Math.random()*170);
-  let intent="fallback", conf=0.61, tool="keine_abfrage", payload={}, reply="";
-  if (low.includes('mitarbeiter') || low.includes('mensch') || low.includes('verbinden')) {
-    intent="uebergabe_leitstelle"; conf=0.99; tool="sip_warm_transfer(queue='kundencenter')";
-    payload={ transfer:true, kurzprotokoll:true, pii_bereinigt:true };
-    reply="Verstanden. Ich verbinde Sie jetzt direkt mit dem Kundencenter und übergebe eine kurze Zusammenfassung Ihres Anliegens.";
-    addMsg('sys', 'Eskalation', 'WARM TRANSFER AKTIV: Gespräch wird an Mitarbeitende übergeben.');
-  } else if (low.includes('fahrplan') || low.includes('bahn') || low.includes('heidelberg') || low.includes('mannheim')) {
-    intent="fahrplanauskunft"; conf=0.96; tool="efa_gtfs_rt_lookup(from='Mannheim Hbf', to='Heidelberg')";
-    payload=db.timetable;
-    reply=`Die nächste Verbindung auf ${db.timetable.route} (${db.timetable.line}) faehrt um ${db.timetable.next[0]}, danach um ${db.timetable.next[1]}. Die Fahrzeit beträgt ${db.timetable.duration}.`;
-  } else if (low.includes('stoer') || low.includes('stör') || low.includes('linie 5')) {
-    intent="stoerungsauskunft"; conf=0.95; tool="disruption_feed_query(line='5')";
-    payload=db.disruption;
-    reply=`Aktuelle Meldung für ${db.disruption.line}: ${db.disruption.detail}`;
-  } else if (low.includes('ticket') || low.includes('kuendig') || low.includes('kündig')) {
-    intent="tarif_faq"; conf=0.93; tool="verified_kb_search(topic='Deutschlandticket')";
-    payload=db.ticket;
-    reply=`Zum ${db.ticket.topic}: ${db.ticket.rule}`;
-  } else {
-    reply="Dazu liegt in den freigegebenen Fachdaten keine Auskunft vor. Fragen Sie gerne nach Fahrplan, Störungen oder Tickets, oder sagen Sie Mitarbeiter für eine direkte Verbindung.";
+  const lat = Math.floor(360 + Math.random()*160);
+  document.getElementById('kMode').textContent = viaVoice ? 'Spracheingabe (Mikrofon)' : 'Texteingabe';
+
+  let intent = "unbekannt", zone = "rnv-Netz", tool = "keine_abfrage", payload = {}, reply = "", demoNote = "";
+
+  // 1. Direkte Übergabe an Mensch
+  if (/(mitarbeiter|mensch|verbinden|beschwerde|leitstelle|servicecenter)/.test(low)) {
+    intent = "uebergabe_mensch"; tool = "sip_warm_transfer(queue='rnv_kundencenter')";
+    payload = { transfer: true, kurzprotokoll_uebergeben: true, pii_geschuetzt: true };
+    reply = "Verstanden. Ich verbinde Sie sofort mit einer Mitarbeiterin oder einem Mitarbeiter im rnv-Kundencenter und übergebe eine kurze Zusammenfassung.";
+    demoNote = "// Demo-Antwort: Im Produktivbetrieb erfolgt hier der echte SIP-Warm-Transfer an Ihre Telefonanlage.";
+    addMsg('sys', 'Eskalation', 'WARM-TRANSFER AUSGELÖST → Übergabe an rnv-Kundencenter.', '');
   }
-  setTimeout(() => {
-    addMsg('bot', 'Assistent', reply);
-    document.getElementById('kLat').textContent = lat + ' ms';
-    document.getElementById('kConf').textContent = Math.round(conf*100) + ' %';
-    document.getElementById('audit').textContent = JSON.stringify({ zeitstempel:new Date().toISOString(), intent, konfidenz:conf, api_aufruf:tool, daten:payload, modus:"NUR_FREIGEGEBENE_DATEN" }, null, 2);
-  }, 200);
+  // 2. Störungen im rnv-Netz
+  else if (/(störung|stoerung|verspätung|verspaetung|baustelle|ausfall)/.test(low)) {
+    intent = "stoerungsauskunft"; tool = "rnv_disruption_feed(line='5')";
+    payload = { line: "Linie 5 (OEG)", status: "Eingeschränkt", detail: "Bauarbeiten Bereich Seckenheim, ca. 5 Minuten Verzögerung" };
+    reply = "Für die Linie 5 liegt aktuell eine Meldung vor: Im Bereich Seckenheim kommt es wegen Bauarbeiten zu rund 5 Minuten Verzögerung.";
+    demoNote = "// Dies ist eine Beispielantwort mit Demo-Daten. Im Produktivbetrieb werden die Live-Störungsmeldungen der rnv-API abgefragt.";
+  }
+  // 3. Tickets / Abo
+  else if (/(ticket|deutschlandticket|abo|kündig|kuendig|tarif|preis|fahrkarte)/.test(low)) {
+    intent = "tarif_faq"; tool = "rnv_verified_kb(topic='Deutschlandticket')";
+    payload = { topic: "Deutschlandticket / rnv-Abo", rule: "Kündigung monatlich bis zum 10. des Monats zum Monatsende im Kundenportal oder schriftlich." };
+    reply = "Das Deutschlandticket bei der rnv können Sie monatlich bis zum 10. eines Monats zum Monatsende im Kundenportal oder schriftlich kündigen.";
+    demoNote = "// Dies ist eine Beispielantwort aus dem Demo-FAQ. Alle verbindlichen Tariftexte werden im Projekt direkt aus Ihrer freigegebenen Wissensbasis geladen.";
+  }
+  // 4. Konkrete rnv-Haltestellen erkennen (Mannheim, Heidelberg, Ludwigshafen, Paradeplatz, Bismarckplatz, Weinheim, Viernheim)
+  else if (/(mannheim|heidelberg|ludwigshafen|paradeplatz|bismarckplatz|berliner platz|weinheim|viernheim|schwetzingen|neckarstadt|seckenheim)/.test(low)) {
+    intent = "rnv_fahrplanauskunft";
+    let key = "mannheim_heidelberg";
+    if (low.includes("paradeplatz")) key = "paradeplatz";
+    else if (low.includes("ludwigshafen") || low.includes("berliner platz")) key = "ludwigshafen";
+    else if (low.includes("heidelberg") && !low.includes("mannheim")) key = "heidelberg";
+    const rt = rnvRoutes[key];
+    tool = `rnv_efa_gtfs_rt_lookup(station='${key}')`;
+    payload = rt;
+    reply = `Für ${rt.label} lauten die nächsten Abfahrten: ${rt.next}.`;
+    demoNote = "// Dies ist eine Beispielantwort mit Demo-Abfahrtszeiten. Es fehlen noch die Live-Daten Ihrer rnv-/VRN-Echtzeit-API.";
+  }
+  // 5. Explizit fremde Orte / außerhalb rnv-Gebiet erkennen (z. B. Kissing, Augsburg, München, Berlin, Hamburg, etc.)
+  else if (/(kissing|augsburg|münchen|muenchen|berlin|hamburg|köln|koeln|stuttgart|frankfurt|nürnberg|nuernberg|dresden|leipzig|gunzenlee)/.test(low)) {
+    intent = "ausserhalb_verbundgebiet"; zone = "AUSSERHALB rnv-Netz";
+    tool = "rnv_geofence_check(result='OUT_OF_AREA')";
+    payload = { status: "OUT_OF_SERVICE_AREA", rnv_area: ["Mannheim", "Heidelberg", "Ludwigshafen", "Rhein-Neckar"] };
+    reply = "Die genannte Haltestelle liegt außerhalb des rnv-Verbundgebiets. Ich kann Ihnen hier nur Auskünfte für Mannheim, Heidelberg, Ludwigshafen und das Rhein-Neckar-Netz geben.";
+    demoNote = "// Korrekte Gebietsprüfung aktiv: Keine erfundene Verbindung ausgegeben. Im Produktivbetrieb erfolgt der Abgleich gegen das vollständige rnv-/VRN-Haltestellenverzeichnis.";
+  }
+  // 6. Allgemeine Fahrplanfrage ohne bekannte rnv-Haltestelle -> ehrlich nachfragen statt Bullshit!
+  else if (/(bahn|bus|tram|straßenbahn|wann kommt|abfahrt|verbindung|haltestelle|fahrplan)/.test(low)) {
+    intent = "haltestelle_klaeren"; zone = "Station nicht im Demo-Set";
+    tool = "rnv_station_lookup(matched=false)";
+    payload = { matched: false, available_demo_stations: ["Mannheim Hbf", "Paradeplatz", "Heidelberg Bismarckplatz", "Ludwigshafen Berliner Platz"] };
+    reply = "Ich konnte Ihre genaue Haltestelle im rnv-Netz leider noch nicht zuordnen. Nennen Sie bitte eine Haltestelle in Mannheim, Heidelberg oder Ludwigshafen, zum Beispiel Mannheim Hauptbahnhof, Paradeplatz oder Heidelberg Bismarckplatz.";
+    demoNote = "// Dies ist ein Demo-Prototyp mit begrenztem Test-Haltestellenverzeichnis – es fehlen noch die vollständigen Live-Daten der rnv-Fahrplan-API.";
+  }
+  // 7. Sonstiges
+  else {
+    intent = "fallback_unbekannt"; tool = "no_verified_match";
+    payload = { matched: false };
+    reply = "Dazu habe ich im aktuellen Demo-Datenbestand noch keine hinterlegte Auskunft. Fragen Sie gerne nach Abfahrten in Mannheim, Heidelberg oder Ludwigshafen, nach Störungen auf Linie 5, zum Deutschlandticket oder sagen Sie Mitarbeiter.";
+    demoNote = "// Demo-Hinweis: Im echten Betrieb wird Ihre komplette rnv-Wissensbasis angebunden.";
+  }
+
+  document.getElementById('kLat').textContent = lat + ' ms';
+  document.getElementById('kZone').textContent = zone;
+  document.getElementById('audit').textContent = JSON.stringify({
+    zeitstempel: new Date().toISOString(),
+    eingabe_modus: viaVoice ? "VOICE_STT" : "TEXT",
+    intent, gebiet: zone, api_aufruf: tool, daten: payload
+  }, null, 2);
+
+  addMsg('bot', 'rnv Voicebot', reply, demoNote);
+  speakText(reply);
 }
 </script>
 </body>
