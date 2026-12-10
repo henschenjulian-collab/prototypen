@@ -14,9 +14,9 @@
   .bar { border-bottom:2px solid #111111; background:#ebebea; padding:10px 20px;  font-size:12px; }
   .voice-strip { border-bottom:2px solid #111111; padding:12px 20px; background:#ffffff; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
   .call-status { display:flex; align-items:center; gap:10px;  font-size:12.5px; font-weight:700; }
-  .dot { width:12px; height:12px; background:#666666; display:inline-block; border:1px solid #111111; }
+  .dot { width:12px; height:12px; background:#16a34a; display:inline-block; border:1px solid #111111; }
   .dot.listen { background:#dc2626; }
-  .dot.speak { background:#16a34a; }
+  .dot.speak { background:#1d4ed8; }
   .grid { display:grid; grid-template-columns:1.35fr 1fr; }
   @media (max-width:860px){ .grid{ grid-template-columns:1fr; } }
   .col { padding:18px 20px; }
@@ -90,7 +90,7 @@
         <tr><td>Simulierte Latenz</td><td id="kLat">bereit</td></tr>
         <tr><td>Gebietsprüfung</td><td id="kZone">rnv-Netz (MA / HD / LU)</td></tr>
         <tr><td>Datenhaltung</td><td>EU-Server / Zero Retention</td></tr>
-        <tr><td>Geschätzte API-Kosten</td><td>ca. 0,06 EUR pro Minute</td></tr>
+        <tr><td>Geschätzte API-Kosten (Echtbetrieb)</td><td>ca. 0,06 EUR/Min. (SIP + STT + LLM + TTS; Demo 0 €)</td></tr>
       </table>
       <div style="font-size:11px;margin-bottom:6px;text-transform:uppercase;">Schnittstellen-Protokoll (Deterministischer API-Abgleich):</div>
       <pre id="audit">Bereit für Spracheingabe oder Textanfrage...</pre>
