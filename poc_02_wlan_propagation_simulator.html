@@ -10,7 +10,7 @@
   .sheet { max-width: 1200px; margin: 0 auto; background: #ffffff; border: 2px solid #111111; }
   .head { background: #111111; color: #ffffff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
   .head h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
-  .head .sub { font-family: Consolas, monospace; font-size: 12px; color: #cccccc; }
+  .head .sub {  font-size: 12px; color: #cccccc; }
   .grid { display: grid; grid-template-columns: 1.55fr 1fr; }
   @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
   .col { padding: 16px 18px; }
@@ -26,29 +26,29 @@
   .planbar { display: grid; grid-template-columns: 1.4fr 0.75fr auto; gap: 8px; align-items: end; margin-bottom: 10px; padding: 8px 10px; border: 1px solid #111111; background: #fafaf8; }
   @media (max-width: 680px) { .planbar { grid-template-columns: 1fr; } }
 
-  .msgbox { display: none; margin-bottom: 10px; padding: 7px 10px; border: 1px solid #111111; background: #ffffff; font-family: Consolas, monospace; font-size: 11.5px; }
+  .msgbox { display: none; margin-bottom: 10px; padding: 7px 10px; border: 1px solid #111111; background: #ffffff;  font-size: 11.5px; }
   .msgbox.err { background: #111111; color: #ffffff; }
   .msgbox.show { display: block; }
 
   canvas { width: 100%; height: auto; border: 2px solid #111111; cursor: crosshair; display: block; background: #ffffff; }
   .scale { height: 12px; border: 1px solid #111111; margin-top: 8px; background: linear-gradient(90deg, #1d4ed8, #06b6d4, #22c55e, #eab308, #dc2626); }
-  .legend { display: flex; justify-content: space-between; font-family: Consolas, monospace; font-size: 11px; margin-top: 4px; }
+  .legend { display: flex; justify-content: space-between;  font-size: 11px; margin-top: 4px; }
 
   .sublists { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
   @media (max-width: 720px) { .sublists { grid-template-columns: 1fr; } }
   .box { border: 1px solid #111111; background: #fafaf8; padding: 10px; }
-  .box h3 { margin: 0 0 8px 0; font-family: Consolas, monospace; font-size: 11.5px; text-transform: uppercase; border-bottom: 1px solid #111111; padding-bottom: 4px; }
+  .box h3 { margin: 0 0 8px 0;  font-size: 11.5px; text-transform: uppercase; border-bottom: 1px solid #111111; padding-bottom: 4px; }
   .item-row { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid #dcdcd8; font-size: 12px; }
   .item-row > div, .item-row > select { min-width: 0; max-width: 100%; }
   .item-row:last-child { border-bottom: none; }
-  .tag { font-family: Consolas, monospace; font-size: 11px; font-weight: 700; padding: 2px 5px; border: 1px solid #111111; background: #ffffff; }
+  .tag {  font-size: 11px; font-weight: 700; padding: 2px 5px; border: 1px solid #111111; background: #ffffff; }
   .tag.dark { background: #111111; color: #ffffff; }
-  .mini-btn { padding: 3px 7px; font-size: 11px; font-family: Consolas, monospace; }
-  .fq-meta { font-family: Consolas, monospace; font-size: 10.5px; color: #444444; margin-top: 2px; }
-  .empty-note { font-family: Consolas, monospace; font-size: 11.5px; color: #444444; padding: 4px 0; }
+  .mini-btn { padding: 3px 7px; font-size: 11px;  }
+  .fq-meta {  font-size: 10.5px; color: #444444; margin-top: 2px; }
+  .empty-note {  font-size: 11.5px; color: #444444; padding: 4px 0; }
 
   .ctrl { margin-bottom: 11px; }
-  label { display: block; font-family: Consolas, monospace; font-size: 11px; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.2px; }
+  label { display: block;  font-size: 11px; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.2px; }
   select, input[type=range], input[type=number], input[type=file] {
     width: 100%; padding: 6px 7px; border: 1px solid #111111; background: #ffffff; color: #111111; border-radius: 0; font-size: 12.5px;
   }
@@ -60,12 +60,12 @@
 
   table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; background: #ffffff; }
   td, th { border: 1px solid #111111; padding: 6px 8px; text-align: left; }
-  th { background: #111111; color: #ffffff; font-family: Consolas, monospace; font-size: 11px; text-transform: uppercase; }
-  td.val { font-family: Consolas, monospace; font-weight: 700; text-align: right; }
+  th { background: #111111; color: #ffffff;  font-size: 11px; text-transform: uppercase; }
+  td.val {  font-weight: 700; text-align: right; }
 
-  .formula { margin-top: 11px; padding: 9px 10px; border: 1px solid #111111; background: #ffffff; font-family: Consolas, monospace; font-size: 11px; line-height: 1.5; }
-  .disclaimer { margin-top: 8px; padding: 8px 10px; border: 1px solid #111111; background: #ebebea; font-family: Consolas, monospace; font-size: 11px; line-height: 1.45; }
-  .foot { border-top: 2px solid #111111; padding: 10px 20px; font-family: Consolas, monospace; font-size: 11px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: #ebebea; }
+  .formula { margin-top: 11px; padding: 9px 10px; border: 1px solid #111111; background: #ffffff;  font-size: 11px; line-height: 1.5; }
+  .disclaimer { margin-top: 8px; padding: 8px 10px; border: 1px solid #111111; background: #ebebea;  font-size: 11px; line-height: 1.45; }
+  .foot { border-top: 2px solid #111111; padding: 10px 20px;  font-size: 11px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: #ebebea; }
 </style>
 </head>
 <body>
@@ -818,7 +818,7 @@ function render() {
     ctx.setLineDash([]);
 
     ctx.fillStyle = '#111111';
-    ctx.font = 'bold 10px Consolas, monospace';
+    ctx.font = 'bold 10px 'Segoe UI', Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('FQ' + (i + 1), 0, 3.5);
     ctx.restore();
@@ -827,7 +827,7 @@ function render() {
   // Square industrial AP markers with channel label
   aps.forEach((ap, i) => {
     const label = 'AP' + (i + 1) + ' K' + ap.ch;
-    ctx.font = 'bold 10.5px Consolas, monospace';
+    ctx.font = 'bold 10.5px 'Segoe UI', Arial, sans-serif';
     const boxW = Math.max(48, ctx.measureText(label).width + 10);
     const boxH = 20;
     ctx.fillStyle = '#111111';
@@ -854,7 +854,7 @@ function render() {
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = '#111111';
-  ctx.font = 'bold 10px Consolas, monospace';
+  ctx.font = 'bold 10px 'Segoe UI', Arial, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(fmtDe(barMeters, 1) + ' m', 15, H - 17);
 
