@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funktionsprototyp 02 | WLAN Funkfeld Simulator | Julian Henschen</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f5f5f3; color:#111111; font-family:'Segoe UI', Arial, sans-serif; padding:24px; }
+  .sheet { max-width:1100px; margin:0 auto; background:#ffffff; border:2px solid #111111; }
+  .head { background:#111111; color:#ffffff; padding:16px 20px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; }
+  .head h1 { margin:0; font-size:19px; font-weight:700; letter-spacing:0.3px; }
+  .head .sub { font-family:Consolas, monospace; font-size:12px; color:#cccccc; }
+  .grid { display:grid; grid-template-columns:1.5fr 1fr; }
+  @media (max-width:880px){ .grid{ grid-template-columns:1fr; } }
+  .col { padding:18px 20px; }
+  .col.right { border-left:2px solid #111111; background:#fafaf8; }
+  @media (max-width:880px){ .col.right{ border-left:none; border-top:2px solid #111111; } }
+  canvas { width:100%; height:auto; border:2px solid #111111; cursor:crosshair; display:block; background:#ffffff; }
+  .scale { height:12px; border:1px solid #111111; margin-top:8px; background:linear-gradient(90deg, #1d4ed8, #06b6d4, #22c55e, #eab308, #dc2626); }
+  .legend { display:flex; justify-content:space-between; font-family:Consolas, monospace; font-size:11px; margin-top:4px; }
+  .ctrl { margin-bottom:12px; }
+  label { display:block; font-family:Consolas, monospace; font-size:11.5px; text-transform:uppercase; margin-bottom:4px; }
+  select, input[type=range] { width:100%; padding:7px; border:1px solid #111111; background:#ffffff; color:#111111; border-radius:0; }
+  .btns { display:flex; gap:6px; margin:12px 0; }
+  button { cursor:pointer; background:#ffffff; color:#111111; border:1px solid #111111; padding:7px 11px; font-size:12px; font-weight:700; border-radius:0; }
+  button.solid { background:#111111; color:#ffffff; }
+  button:hover { background:#111111; color:#ffffff; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:10px; }
+  td, th { border:1px solid #111111; padding:7px 9px; text-align:left; }
+  th { background:#111111; color:#ffffff; font-family:Consolas, monospace; font-size:11px; text-transform:uppercase; }
+  .formula { margin-top:12px; padding:10px; border:1px solid #111111; background:#ffffff; font-family:Consolas, monospace; font-size:11.5px; line-height:1.5; }
+  .foot { border-top:2px solid #111111; padding:10px 20px; font-family:Consolas, monospace; font-size:11px; display:flex; justify-content:space-between; flex-wrap:wrap; background:#ebebea; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="head">
+    <div>
+      <h1>FUNKTIONSPROTOTYP 02: WLAN AUSLEUCHTUNG UND FUNKFELDSIMULATION</h1>
+      <div class="sub">COST 231 Multi Wall Modell | Grundriss 24 m x 16 m | Klick setzt Access Point, Rechtsklick entfernt</div>
+    </div>
+    <div class="sub">Julian Henschen (B.Eng.) | henschenjulian@gmail.com</div>
+  </div>
+  <div class="grid">
+    <div class="col">
+      <canvas id="cv" width="600" height="400"></canvas>
+      <div class="scale"></div>
+      <div class="legend"><span>-90 dBm (Schwach)</span><span>-75 dBm</span><span>-65 dBm (Gut)</span><span>-50 dBm</span><span>-30 dBm (Stark)</span></div>
+    </div>
+    <div class="col right">
+      <div class="ctrl">
+        <label>Frequenzband</label>
+        <select id="freq" onchange="render()">
+          <option value="2.4">2,4 GHz (L0 = 40,0 dB)</option>
+          <option value="5.0" selected>5,0 GHz (L0 = 46,4 dB)</option>
+          <option value="6.0">6,0 GHz Wi Fi 6E (L0 = 48,0 dB)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Sendeleistung EIRP: <strong id="txVal">20 dBm</strong></label>
+        <input id="tx" type="range" min="10" max="23" value="20" oninput="document.getElementById('txVal').textContent=this.value+' dBm';render()">
+      </div>
+      <div class="ctrl">
+        <label>Wandmaterial</label>
+        <select id="wallMat" onchange="render()">
+          <option value="3.5">Trockenbau (3,5 dB pro Wand)</option>
+          <option value="9.0" selected>Ziegel / Mauerwerk (9,0 dB pro Wand)</option>
+          <option value="18.0">Stahlbeton / Brandschutz (18,0 dB pro Wand)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Pfadverlustexponent n: <strong id="nVal">2.2</strong></label>
+        <input id="nExp" type="range" min="2.0" max="3.5" step="0.1" value="2.2" oninput="document.getElementById('nVal').textContent=this.value;render()">
+      </div>
+      <div class="btns">
+        <button class="solid" onclick="resetAPs()">Standard (2 APs)</button>
+        <button onclick="aps.pop(); if(aps.length===0) resetAPs(); render();">Letzten AP entfernen</button>
+      </div>
+      <table>
+        <tr><th>Kennwert</th><th>Messung</th></tr>
+        <tr><td>Fläche mind. -65 dBm</td><td id="kCov65">0 %</td></tr>
+        <tr><td>Fläche mind. -75 dBm</td><td id="kCov75">0 %</td></tr>
+        <tr><td>Aktive Access Points</td><td id="kAps">2</td></tr>
+        <tr><td>Mittlerer Pegel RSSI</td><td id="kAvg">0 dBm</td></tr>
+      </table>
+      <div class="formula">
+        MODELL: L_ges(d) = 20*log10(f_MHz) - 27,55 + 10*n*log10(d) + sum(k_i * L_Wand)<br>
+        Ausbaustufe: eigener Grundrissimport (PNG/PDF), Kanalplanung, PDF Messprotokoll.
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <span>PROTOTYP STATUS: PHYSIKALISCHER FUNKTIONSNACHWEIS</span>
+    <span>DOKUMENT: POC_02_WLAN_HF</span>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height, PX_PER_M = 25;
+const walls = [
+  {x1:220,y1:0,x2:220,y2:260},{x1:220,y1:310,x2:220,y2:400},
+  {x1:410,y1:0,x2:410,y2:180},{x1:410,y1:230,x2:410,y2:400},
+  {x1:0,y1:200,x2:160,y2:200},{x1:220,y1:200,x2:360,y2:200}
+];
+let aps = [];
+function resetAPs(){ aps = [{x:110,y:100},{x:490,y:290}]; render(); }
+function segIntersect(ax,ay,bx,by,cx,cy,dx,dy){
+  const ccw=(p1x,p1y,p2x,p2y,p3x,p3y)=>(p3y-p1y)*(p2x-p1x)>(p2y-p1y)*(p3x-p1x);
+  return (ccw(ax,ay,cx,cy,dx,dy)!==ccw(bx,by,cx,cy,dx,dy))&&(ccw(ax,ay,bx,by,cx,cy)!==ccw(ax,ay,bx,by,dx,dy));
+}
+function render(){
+  const freqGHz = parseFloat(document.getElementById('freq').value);
+  const tx = parseFloat(document.getElementById('tx').value);
+  const wLoss = parseFloat(document.getElementById('wallMat').value);
+  const nExp = parseFloat(document.getElementById('nExp').value);
+  const L0 = 20*Math.log10(freqGHz*1000) - 27.55;
+  const img = ctx.createImageData(W, H), data = img.data, step = 4;
+  let total=0, cov65=0, cov75=0, sumRssi=0;
+  for (let y=0; y<H; y+=step) {
+    for (let x=0; x<W; x+=step) {
+      let best = -120;
+      for (const ap of aps) {
+        const dM = Math.max(0.5, Math.hypot(x-ap.x, y-ap.y)/PX_PER_M);
+        let hits = 0;
+        for (const w of walls) if (segIntersect(x,y,ap.x,ap.y,w.x1,w.y1,w.x2,w.y2)) hits++;
+        const rssi = tx - (L0 + 10*nExp*Math.log10(dM) + hits*wLoss);
+        if (rssi > best) best = rssi;
+      }
+      total++; sumRssi += best;
+      if (best >= -65) cov65++;
+      if (best >= -75) cov75++;
+      // Functional RF heatmap color scale (blue = weak -> cyan -> green -> yellow -> red = strong)
+      const t = Math.max(0, Math.min(1, (best + 90) / 60));
+      let r=0, g=0, b=0;
+      if (t < 0.25) { const u=t/0.25; r=29*(1-u)+6*u; g=78*(1-u)+182*u; b=216*(1-u)+212*u; }
+      else if (t < 0.5) { const u=(t-0.25)/0.25; r=6*(1-u)+34*u; g=182*(1-u)+197*u; b=212*(1-u)+94*u; }
+      else if (t < 0.75) { const u=(t-0.5)/0.25; r=34*(1-u)+234*u; g=197*(1-u)+179*u; b=94*(1-u)+8*u; }
+      else { const u=(t-0.75)/0.25; r=234*(1-u)+220*u; g=179*(1-u)+38*u; b=8*(1-u)+38*u; }
+      for (let dy=0; dy<step && y+dy<H; dy++) {
+        for (let dx=0; dx<step && x+dx<W; dx++) {
+          const idx = ((y+dy)*W + (x+dx))*4;
+          data[idx]=r|0; data[idx+1]=g|0; data[idx+2]=b|0; data[idx+3]=245;
+        }
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  // Subtle technical grid
+  ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 1;
+  for (let gx=0; gx<W; gx+=50){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,H); ctx.stroke(); }
+  for (let gy=0; gy<H; gy+=50){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
+  // Heavy black architectural walls
+  ctx.strokeStyle = '#000000'; ctx.lineWidth = 5;
+  for (const w of walls) { ctx.beginPath(); ctx.moveTo(w.x1,w.y1); ctx.lineTo(w.x2,w.y2); ctx.stroke(); }
+  // Square industrial AP markers
+  aps.forEach((ap, i) => {
+    ctx.fillStyle = '#111111'; ctx.fillRect(ap.x-13, ap.y-10, 26, 20);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(ap.x-13, ap.y-10, 26, 20);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px Consolas, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('AP'+(i+1), ap.x, ap.y+4);
+  });
+  document.getElementById('kCov65').textContent = Math.round(100*cov65/total) + ' %';
+  document.getElementById('kCov75').textContent = Math.round(100*cov75/total) + ' %';
+  document.getElementById('kAps').textContent = aps.length;
+  document.getElementById('kAvg').textContent = (sumRssi/total).toFixed(1) + ' dBm';
+}
+cv.addEventListener('click', (e) => {
+  const r = cv.getBoundingClientRect();
+  aps.push({ x:(e.clientX-r.left)*(W/r.width), y:(e.clientY-r.top)*(H/r.height) });
+  render();
+});
+cv.addEventListener('contextmenu', (e) => { e.preventDefault(); if(aps.length>1){ aps.pop(); render(); } });
+resetAPs();
+</script>
+</body>
+</html>
