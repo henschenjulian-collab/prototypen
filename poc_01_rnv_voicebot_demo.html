@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funktionsprototyp 01 | Sprachassistent ÖPNV | Julian Henschen</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f5f5f3; color:#111111; font-family: 'Segoe UI', Arial, sans-serif; padding:24px; }
+  .sheet { max-width:1040px; margin:0 auto; background:#ffffff; border:2px solid #111111; }
+  .head { background:#111111; color:#ffffff; padding:16px 20px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; }
+  .head h1 { margin:0; font-size:19px; font-weight:700; letter-spacing:0.3px; }
+  .head .sub { font-family:Consolas, monospace; font-size:12px; color:#cccccc; }
+  .bar { border-bottom:2px solid #111111; background:#ebebea; padding:10px 20px; font-family:Consolas, monospace; font-size:12px; }
+  .grid { display:grid; grid-template-columns:1.35fr 1fr; }
+  @media (max-width:840px){ .grid{ grid-template-columns:1fr; } }
+  .col { padding:18px 20px; }
+  .col.right { border-left:2px solid #111111; background:#fafaf8; }
+  @media (max-width:840px){ .col.right{ border-left:none; border-top:2px solid #111111; } }
+  .log { height:320px; overflow-y:auto; border:1px solid #111111; background:#ffffff; padding:12px; font-size:13.5px; line-height:1.45; }
+  .entry { margin-bottom:10px; padding:8px 10px; border:1px solid #111111; }
+  .entry.bot { background:#f2f2f0; }
+  .entry.user { background:#111111; color:#ffffff; }
+  .entry.sys { background:#ffffff; border:2px dashed #111111; font-family:Consolas, monospace; font-size:12px; }
+  .role { font-family:Consolas, monospace; font-size:11px; text-transform:uppercase; margin-bottom:3px; opacity:0.75; }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+  button { cursor:pointer; background:#ffffff; color:#111111; border:1px solid #111111; padding:7px 11px; font-size:12.5px; font-weight:600; border-radius:0; }
+  button:hover { background:#111111; color:#ffffff; }
+  button.solid { background:#111111; color:#ffffff; }
+  button.solid:hover { background:#333333; }
+  .row { display:flex; gap:6px; }
+  input { flex:1; border:1px solid #111111; padding:8px 10px; font-size:13.5px; background:#ffffff; color:#111111; border-radius:0; }
+  table { width:100%; border-collapse:collapse; margin-bottom:14px; font-size:12.5px; }
+  td, th { border:1px solid #111111; padding:7px 9px; text-align:left; }
+  th { background:#111111; color:#ffffff; font-family:Consolas, monospace; font-size:11px; text-transform:uppercase; }
+  pre { border:1px solid #111111; background:#111111; color:#f5f5f3; padding:12px; font-family:Consolas, monospace; font-size:11.5px; overflow:auto; max-height:230px; margin:0; }
+  .foot { border-top:2px solid #111111; padding:10px 20px; font-family:Consolas, monospace; font-size:11px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#ebebea; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="head">
+    <div>
+      <h1>FUNKTIONSPROTOTYP 01: SPRACHASSISTENT ÖPNV</h1>
+      <div class="sub">Deterministische Schnittstellenanbindung | Synthetische Testdaten | Offline lauffähig</div>
+    </div>
+    <div class="sub">Julian Henschen (B.Eng.) | henschenjulian@gmail.com</div>
+  </div>
+  <div class="bar">TRANSPARENZHINWEIS (EU AI ACT ART. 50): Automatische Ansage zu Gesprächsbeginn, kein Modelltraining auf Anruferdaten, jederzeit Übergabe an Mitarbeitende.</div>
+  <div class="grid">
+    <div class="col">
+      <div id="chat" class="log"></div>
+      <div class="presets">
+        <button onclick="sendText('Wann faehrt die nächste Bahn von Mannheim Hbf nach Heidelberg?')">Fahrplan Mannheim / HD</button>
+        <button onclick="sendText('Gibt es Störungen auf Linie 5?')">Störung Linie 5</button>
+        <button onclick="sendText('Wie kündige ich das Deutschlandticket?')">Deutschlandticket</button>
+        <button onclick="sendText('Bitte mit einem Mitarbeiter verbinden')">Übergabe Leitstelle</button>
+      </div>
+      <div class="row">
+        <input id="inp" type="text" placeholder="Anfrage testen (z. B. Fahrplan, Störung, Ticket)..." onkeydown="if(event.key==='Enter')sendInput()">
+        <button class="solid" onclick="sendInput()">PRÜFEN</button>
+      </div>
+    </div>
+    <div class="col right">
+      <table>
+        <tr><th>Messwert</th><th>Status</th></tr>
+        <tr><td>Simulierte Latenz</td><td id="kLat">bereit</td></tr>
+        <tr><td>Erkennungssicherheit</td><td id="kConf">bereit</td></tr>
+        <tr><td>Datenhaltung</td><td>EU Server / Zero Retention</td></tr>
+        <tr><td>Geschätzte API Kosten</td><td>ca. 0,06 EUR pro Minute</td></tr>
+      </table>
+      <div style="font-family:Consolas,monospace;font-size:11px;margin-bottom:6px;text-transform:uppercase;">Schnittstellen Protokoll (Verhindert freie KI Erfindung):</div>
+      <pre id="audit">Warte auf Eingabe...</pre>
+    </div>
+  </div>
+  <div class="foot">
+    <span>PROTOTYP STATUS: FUNKTIONSNACHWEIS (SYNTHETISCHE DATEN)</span>
+    <span>DOKUMENT: POC_01_VOICEBOT</span>
+  </div>
+</div>
+<script>
+const db = {
+  timetable: { route: "Mannheim Hbf nach Heidelberg Bismarckplatz", line: "Linie 5", next: ["13:14 Uhr (pünktlich, Gleis 2)", "13:24 Uhr (+3 Min., Gleis 2)"], duration: "42 Min." },
+  disruption: { line: "Linie 5", status: "Eingeschränkt", detail: "Testmeldung: Bauarbeiten Seckenheim, ca. 5 Minuten Verzögerung bis 16:00 Uhr." },
+  ticket: { topic: "Deutschlandticket", rule: "Kündigung monatlich bis zum 10. des Monats zum Monatsende im Kundenportal oder schriftlich." }
+};
+function addMsg(cls, role, txt){
+  const c = document.getElementById('chat');
+  const d = document.createElement('div');
+  d.className = 'entry ' + cls;
+  d.innerHTML = `<div class="role">${role}</div><div></div>`;
+  d.lastChild.textContent = txt;
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+addMsg('bot', 'System', 'Guten Tag. Sie sprechen mit dem digitalen Sprachassistenten im Testbetrieb. Wobei kann ich Ihnen helfen, etwa bei Fahrplänen, Störungen oder Tickets?');
+function sendInput(){ const i=document.getElementById('inp'); if(!i.value.trim())return; sendText(i.value.trim()); i.value=''; }
+function sendText(text){
+  addMsg('user', 'Anrufer', text);
+  const low = text.toLowerCase();
+  const lat = Math.floor(390 + Math.random()*170);
+  let intent="fallback", conf=0.61, tool="keine_abfrage", payload={}, reply="";
+  if (low.includes('mitarbeiter') || low.includes('mensch') || low.includes('verbinden')) {
+    intent="uebergabe_leitstelle"; conf=0.99; tool="sip_warm_transfer(queue='kundencenter')";
+    payload={ transfer:true, kurzprotokoll:true, pii_bereinigt:true };
+    reply="Verstanden. Ich verbinde Sie jetzt direkt mit dem Kundencenter und übergebe eine kurze Zusammenfassung Ihres Anliegens.";
+    addMsg('sys', 'Eskalation', 'WARM TRANSFER AKTIV: Gespräch wird an Mitarbeitende übergeben.');
+  } else if (low.includes('fahrplan') || low.includes('bahn') || low.includes('heidelberg') || low.includes('mannheim')) {
+    intent="fahrplanauskunft"; conf=0.96; tool="efa_gtfs_rt_lookup(from='Mannheim Hbf', to='Heidelberg')";
+    payload=db.timetable;
+    reply=`Die nächste Verbindung auf ${db.timetable.route} (${db.timetable.line}) faehrt um ${db.timetable.next[0]}, danach um ${db.timetable.next[1]}. Die Fahrzeit beträgt ${db.timetable.duration}.`;
+  } else if (low.includes('stoer') || low.includes('stör') || low.includes('linie 5')) {
+    intent="stoerungsauskunft"; conf=0.95; tool="disruption_feed_query(line='5')";
+    payload=db.disruption;
+    reply=`Aktuelle Meldung für ${db.disruption.line}: ${db.disruption.detail}`;
+  } else if (low.includes('ticket') || low.includes('kuendig') || low.includes('kündig')) {
+    intent="tarif_faq"; conf=0.93; tool="verified_kb_search(topic='Deutschlandticket')";
+    payload=db.ticket;
+    reply=`Zum ${db.ticket.topic}: ${db.ticket.rule}`;
+  } else {
+    reply="Dazu liegt in den freigegebenen Fachdaten keine Auskunft vor. Fragen Sie gerne nach Fahrplan, Störungen oder Tickets, oder sagen Sie Mitarbeiter für eine direkte Verbindung.";
+  }
+  setTimeout(() => {
+    addMsg('bot', 'Assistent', reply);
+    document.getElementById('kLat').textContent = lat + ' ms';
+    document.getElementById('kConf').textContent = Math.round(conf*100) + ' %';
+    document.getElementById('audit').textContent = JSON.stringify({ zeitstempel:new Date().toISOString(), intent, konfidenz:conf, api_aufruf:tool, daten:payload, modus:"NUR_FREIGEGEBENE_DATEN" }, null, 2);
+  }, 200);
+}
+</script>
+</body>
+</html>
