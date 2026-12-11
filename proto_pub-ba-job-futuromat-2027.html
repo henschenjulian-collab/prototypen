@@ -49,7 +49,7 @@
   <div class="head">
     <div>
       <h1>Job-Futuromat 2027 – Online-Tool &amp; Datenpflege-GUI (Prototyp)</h1>
-      <div class="sub">Entwurf für die Bundesagentur für Arbeit (BA-Service-Haus Nürnberg) | Barrierearm, intuitiv, ohne Lizenzbindung</div>
+      <div class="sub">Entwurf für die Bundesagentur für Arbeit (BA-Service-Haus Nürnberg) | Barrierearm, intuitiv, Hosting 01.05.2027 bis 30.04.2031</div>
     </div>
     <div class="sub">Julian Henschen (B.Eng.) | henschenjulian@gmail.com</div>
   </div>
@@ -84,7 +84,7 @@
   <!-- TAB 2: ADMIN DATENPFLEGE-GUI -->
   <div id="paneAdm" class="pane" style="display:none;">
     <div class="admin-form">
-      <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Neuen Beruf anlegen oder bestehende Tätigkeiten direkt pflegen</div>
+      <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Mehrstufiger Workflow: Eingabe, Test, Freigabe und Livestellung</div>
       <div class="form-row">
         <input id="newJobName" type="text" placeholder="Berufsbezeichnung (z. B. Mechatroniker/in)" style="flex:2;min-width:200px;">
         <input id="newJobKldb" type="text" placeholder="KldB-Code (z. B. 26112)" style="width:160px;">
@@ -97,7 +97,7 @@
       </div>
       <div class="form-row">
         <input id="newJobTasks" type="text" placeholder="Tätigkeiten kommagetrennt (z. B. Schaltpläne prüfen, SPS programmieren, Kunden beraten)" style="flex:1;">
-        <button class="solid" onclick="addJob()">Beruf speichern (Entwurf)</button>
+        <button class="solid" onclick="addJob()">Beruf im Entwurf speichern</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
         <button class="solid" onclick="publishAll()">Änderungen für Live-Ansicht freigeben</button>
@@ -111,8 +111,8 @@
   </div>
 
   <div class="foot">
-    <span>Hinweis: Dies ist ein Funktionsprototyp mit synthetischen Demo-Berufsdaten. Im Produktivbetrieb wird der offizielle IAB-/BA-Datenbestand angebunden.</span>
-    <span>Version: Demo 2027.1</span>
+    <span>Hinweis: Funktionsprototyp für das Vergabeverfahren Job-Futuromat 2027. Betrieb unter https://job-futuromat.iab.de.</span>
+    <span>Version: 2027.1</span>
   </div>
 </div>
 
@@ -188,7 +188,7 @@ function renderPublic(){
   );
   const listEl = document.getElementById('jobList');
   if (!filtered.length) {
-    listEl.innerHTML = '<div style="padding:14px;">Kein passender Demo-Beruf gefunden. Sie können im Reiter „Datenpflege-GUI“ sofort neue Berufe anlegen.</div>';
+    listEl.innerHTML = '<div style="padding:14px;">Kein passender Demo-Beruf gefunden. Sie können im Reiter „Redaktions- & Datenpflege-GUI“ sofort neue Berufe anlegen.</div>';
     document.getElementById('jobDetail').innerHTML = '';
     return;
   }
