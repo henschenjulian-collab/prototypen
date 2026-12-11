@@ -3,93 +3,284 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FUNKTIONSPROTOTYP | UVgO Bayern: Job Futuromat 2027 (Hosting, Wartung und Datenpflege GUI)</title>
+<title>Funktionsprototyp | Job-Futuromat 2027 + Datenpflege-GUI | Julian Henschen</title>
 <style>
-  * { box-sizing:border-box; }
-  body { margin:0; background:#f4f4f2; color:#111111; font-family:'Segoe UI', Arial, sans-serif; padding:24px; }
-  .sheet { max-width:1060px; margin:0 auto; background:#ffffff; border:2px solid #111111; }
-  .head { background:#111111; color:#ffffff; padding:16px 20px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; }
-  .head h1 { margin:0; font-size:18px; letter-spacing:0.3px; }
-  .sub {  font-size:12px; color:#cccccc; }
-  .bar { border-bottom:2px solid #111111; background:#ebebea; padding:10px 20px; font-size:12.5px; line-height:1.45; }
-  .grid { display:grid; grid-template-columns:1.4fr 1fr; }
-  @media (max-width:850px){ .grid{ grid-template-columns:1fr; } }
-  .col { padding:18px 20px; }
-  .col.right { border-left:2px solid #111111; background:#fafaf8; }
-  .sec-title {  font-size:12px; font-weight:700; text-transform:uppercase; border-bottom:1px solid #111111; padding-bottom:5px; margin-bottom:12px; }
-  canvas { width:100%; height:auto; border:2px solid #111111; display:block; }
-  .cap {  font-size:11px; margin-top:6px; color:#444; }
-  label { display:block;  font-size:11.5px; margin-top:10px; }
-  textarea { width:100%; border:1px solid #111111; padding:10px; font-family:Consolas, monospace; font-size:12.5px; border-radius:0; }
-  button { cursor:pointer; background:#ffffff; color:#111111; border:1px solid #111111; padding:8px 12px; font-size:12px; font-weight:700; border-radius:0; }
+  * { box-sizing:border-box; font-family:'Segoe UI', Arial, sans-serif; }
+  body { margin:0; background:#f4f4f2; color:#111111; padding:24px; }
+  .sheet { max-width:1100px; margin:0 auto; background:#ffffff; border:2px solid #111111; }
+  .head { background:#111111; color:#ffffff; padding:18px 22px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; }
+  .head h1 { margin:0; font-size:20px; }
+  .head .sub { font-size:12.5px; color:#d4d4d4; margin-top:4px; }
+  .tabs { display:flex; border-bottom:2px solid #111111; background:#ebebea; }
+  .tab-btn { flex:1; padding:12px 16px; border:none; border-right:1px solid #111111; background:#ebebea; color:#111111; font-size:14px; font-weight:700; cursor:pointer; }
+  .tab-btn:last-child { border-right:none; }
+  .tab-btn.active { background:#ffffff; border-bottom:3px solid #111111; }
+  .pane { padding:22px; }
+  .search-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  input[type=text], select { padding:9px 12px; border:1px solid #111111; font-size:14px; background:#ffffff; color:#111111; }
+  .search-inp { flex:1; min-width:240px; }
+  button { cursor:pointer; padding:9px 14px; border:1px solid #111111; background:#ffffff; color:#111111; font-size:13px; font-weight:700; }
   button.solid { background:#111111; color:#ffffff; }
-  button:hover { background:#333333; color:#ffffff; }
-  table { width:100%; border-collapse:collapse; margin:14px 0; font-size:12.5px; }
-  th, td { border:1px solid #111111; padding:7px 9px; text-align:left; }
-  th { background:#111111; color:#ffffff;  font-size:11px; text-transform:uppercase; }
-  pre { background:#111111; color:#f4f4f2; padding:12px; font-family:Consolas, monospace; font-size:12px; overflow:auto; margin:0; }
-  .foot { border-top:2px solid #111111; padding:10px 20px;  font-size:11px; display:flex; justify-content:space-between; background:#ebebea; }
+  button:hover { background:#222222; color:#ffffff; }
+  .grid { display:grid; grid-template-columns:1fr 1.5fr; gap:20px; }
+  @media (max-width:820px){ .grid{ grid-template-columns:1fr; } }
+  .job-list { border:1px solid #111111; }
+  .job-item { padding:12px 14px; border-bottom:1px solid #dddddd; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .job-item:last-child { border-bottom:none; }
+  .job-item:hover { background:#f4f4f2; }
+  .job-item.active { background:#111111; color:#ffffff; }
+  .pct-pill { font-size:12px; font-weight:700; padding:3px 8px; border:1px solid #111111; background:#ffffff; color:#111111; }
+  .detail-box { border:1px solid #111111; padding:18px; background:#fafaf8; }
+  .meter-wrap { height:24px; border:1px solid #111111; background:#e5e5e5; margin:10px 0 6px; position:relative; }
+  .meter-fill { height:100%; transition:width 0.25s; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; background:#ffffff; font-size:13.5px; }
+  th, td { border:1px solid #111111; padding:8px 10px; text-align:left; }
+  th { background:#111111; color:#ffffff; font-size:12px; }
+  .badge-auto { display:inline-block; padding:2px 8px; font-size:12px; font-weight:700; background:#dcfce7; color:#14532d; border:1px solid #16a34a; }
+  .badge-human { display:inline-block; padding:2px 8px; font-size:12px; font-weight:700; background:#f3f4f6; color:#111111; border:1px solid #6b7280; }
+  .admin-form { border:1px solid #111111; padding:16px; background:#fafaf8; margin-bottom:16px; }
+  .form-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  .status-bar { margin-top:12px; padding:10px 12px; border:1px solid #111111; background:#ffffff; font-size:13px; }
+  .foot { border-top:2px solid #111111; padding:10px 22px; background:#ebebea; font-size:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 </style>
 </head>
 <body>
 <div class="sheet">
   <div class="head">
     <div>
-      <h1>FUNKTIONSPROTOTYP: UVgO Bayern: Job Futuromat 2027 (Hosting, Wartung und Datenpflege GUI)</h1>
-      <div class="sub">SOFTWARE UND WORKFLOW PROTOTYP | Bundesagentur f&#252;r Arbeit (BA Service Haus N&#252;rnberg)</div>
+      <h1>Job-Futuromat 2027 – Online-Tool &amp; Datenpflege-GUI (Prototyp)</h1>
+      <div class="sub">Entwurf für die Bundesagentur für Arbeit (BA-Service-Haus Nürnberg) | Barrierearm, intuitiv, ohne Lizenzbindung</div>
     </div>
     <div class="sub">Julian Henschen (B.Eng.) | henschenjulian@gmail.com</div>
   </div>
-  <div class="bar">
-    <strong>Kontext:</strong> &#214;ffentliche Ausschreibung nach UVgO der Bundesagentur f&#252;r Arbeit (Vergabestelle N&#252;rnberg, Bayern).<br>
-    Leistungsumfang: Rahmenvertrag &#252;ber Bereitstellung, Hosting, Administration und Wartung des bekannten Online Tools Job Futuromat inklusive Infrastruktur, regelm&#228;&#223;ige Datenupdates, technische Dokumentation sowie Entwicklung einer grafischen Benutzeroberflaeche (GUI) zur Datenpflege (inkl. optionalem Dienstleistungskontingent und Exit Management).
+
+  <div class="tabs">
+    <button id="tPub" class="tab-btn active" onclick="switchTab('pub')">1. Öffentliche Ansicht (Job-Futuromat)</button>
+    <button id="tAdm" class="tab-btn" onclick="switchTab('adm')">2. Redaktions- &amp; Datenpflege-GUI (Admin)</button>
   </div>
-  <div class="grid">
-    <div class="col">
-      <div class="sec-title">INTERAKTIVER WORKFLOW UND DATENPROZESS</div>
-      <textarea id="inBox" rows="6" placeholder="Testeingabe, Fachanfrage oder CSV Zeile hier eingeben...">KBS2020: 25112; Berufsbezeichnung: Softwareentwickler/in; Automatisierungsgrad: 42.5; KI_Impact: Hoch; Status: Aktiv; Update_Datum: 2027-06-01</textarea>
-      <div style="margin:10px 0;display:flex;gap:8px;">
-        <button class="solid" onclick="runPipe()">PROZESS AUSFÜHREN</button>
-        <button onclick="exportJson()">JSON EXPORTIEREN</button>
+
+  <!-- TAB 1: ÖFFENTLICHE ANSICHT -->
+  <div id="panePub" class="pane">
+    <div class="search-row">
+      <input id="jobSearch" class="search-inp" type="text" placeholder="Beruf suchen (z. B. Buchhalter, Elektrotechniker, Pflegefachkraft, Softwareentwickler)..." oninput="renderPublic()">
+      <select id="catFilter" onchange="renderPublic()">
+        <option value="">Alle Berufsbereiche</option>
+        <option value="Technik & Ingenieurwesen">Technik &amp; Ingenieurwesen</option>
+        <option value="IT & Digitalisierung">IT &amp; Digitalisierung</option>
+        <option value="Verwaltung & Finanzen">Verwaltung &amp; Finanzen</option>
+        <option value="Gesundheit & Pflege">Gesundheit &amp; Pflege</option>
+      </select>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div style="font-weight:700;margin-bottom:8px;">Beruf auswählen:</div>
+        <div id="jobList" class="job-list"></div>
       </div>
-      <pre id="outPre">Bereit. Klicken Sie auf PROZESS AUSFÜHREN für die strukturierte Ausgabe.</pre>
-    </div>
-    <div class="col right">
-      <div class="sec-title">ARCHITEKTUR ÜBERSICHT</div>
-      <table>
-        <tr><th>Stufe</th><th>Funktion</th></tr>
-        <tr><td>01 Input</td><td>API / CSV / Formular</td></tr>
-        <tr><td>02 Validation</td><td>Deterministische Prüfung</td></tr>
-        <tr><td>03 Processing</td><td>Python / KI Pipeline (EU)</td></tr>
-        <tr><td>04 Approval</td><td>Menschliche Freigabe und Log</td></tr>
-      </table>
+      <div id="jobDetail" class="detail-box"></div>
     </div>
   </div>
-  <script>
-    let lastRes = {};
-    function runPipe(){
-      const txt = document.getElementById('inBox').value.trim();
-      const words = txt ? txt.split(/\s+/).length : 0;
-      lastRes = {
-        timestamp: new Date().toISOString(),
-        status: "VALIDATED",
-        word_count: words,
-        extracted_tokens: txt.split(/\s+/).slice(0, 8),
-        compliance: "GDPR_EU_ONLY",
-        requires_human_approval: true
-      };
-      document.getElementById('outPre').textContent = JSON.stringify(lastRes, null, 2);
-    }
-    function exportJson(){
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(lastRes,null,2)],{type:'application/json'}));
-      a.download = "prototype_output.json"; a.click();
-    }
-    runPipe();
-  </script>
+
+  <!-- TAB 2: ADMIN DATENPFLEGE-GUI -->
+  <div id="paneAdm" class="pane" style="display:none;">
+    <div class="admin-form">
+      <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Neuen Beruf anlegen oder bestehende Tätigkeiten direkt pflegen</div>
+      <div class="form-row">
+        <input id="newJobName" type="text" placeholder="Berufsbezeichnung (z. B. Mechatroniker/in)" style="flex:2;min-width:200px;">
+        <input id="newJobKldb" type="text" placeholder="KldB-Code (z. B. 26112)" style="width:160px;">
+        <select id="newJobCat" style="flex:1;">
+          <option>Technik &amp; Ingenieurwesen</option>
+          <option>IT &amp; Digitalisierung</option>
+          <option>Verwaltung &amp; Finanzen</option>
+          <option>Gesundheit &amp; Pflege</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <input id="newJobTasks" type="text" placeholder="Tätigkeiten kommagetrennt (z. B. Schaltpläne prüfen, SPS programmieren, Kunden beraten)" style="flex:1;">
+        <button class="solid" onclick="addJob()">Beruf speichern (Entwurf)</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button class="solid" onclick="publishAll()">Änderungen für Live-Ansicht freigeben</button>
+        <button onclick="exportCsv()">Datenbestand als CSV exportieren</button>
+      </div>
+      <div id="admMsg" class="status-bar" style="display:none;"></div>
+    </div>
+
+    <div style="font-weight:700;margin-bottom:6px;">Aktuelle Berufsdatenbank (Klick auf Status schaltet Automatisierbarkeit direkt um):</div>
+    <div id="admTableWrap"></div>
+  </div>
+
   <div class="foot">
-    <span>STATUS: FUNKTIONSPROTOTYP (SYNTHETISCHE TESTDATEN)</span>
-    <span>ID: pub-ba-job-futuromat-2027</span>
+    <span>Hinweis: Dies ist ein Funktionsprototyp mit synthetischen Demo-Berufsdaten. Im Produktivbetrieb wird der offizielle IAB-/BA-Datenbestand angebunden.</span>
+    <span>Version: Demo 2027.1</span>
   </div>
 </div>
+
+<script>
+let jobs = [
+  {
+    id: 1, kldb: "72212", name: "Buchhalter/in", category: "Verwaltung & Finanzen", status: "Live",
+    tasks: [
+      { label: "Belege erfassen und vorkontieren", auto: true },
+      { label: "Zahlungsverkehr und Mahnwesen abwickeln", auto: true },
+      { label: "Umsatzsteuer-Voranmeldung vorbereiten", auto: true },
+      { label: "Sonderfälle mit Steuerberatung abstimmen", auto: false }
+    ]
+  },
+  {
+    id: 2, kldb: "26304", name: "Elektro- und Informationstechniker/in", category: "Technik & Ingenieurwesen", status: "Live",
+    tasks: [
+      { label: "Messdaten automatisch auswerten und protokollieren", auto: true },
+      { label: "Schaltungen und Systeme simulieren", auto: true },
+      { label: "Prototypen im Labor aufbauen und prüfen", auto: false },
+      { label: "Komplexe Störungen vor Ort diagnostizieren", auto: false },
+      { label: "Kunden und Fachabteilungen beraten", auto: false }
+    ]
+  },
+  {
+    id: 3, kldb: "43414", name: "Softwareentwickler/in", category: "IT & Digitalisierung", status: "Live",
+    tasks: [
+      { label: "Standard-Tests und Dokumentation generieren", auto: true },
+      { label: "Code-Bausteine und Schnittstellen vorbereiten", auto: true },
+      { label: "Systemarchitektur und Sicherheit entwerfen", auto: false },
+      { label: "Fachliche Anforderungen mit Kunden klären", auto: false }
+    ]
+  },
+  {
+    id: 4, kldb: "81302", name: "Pflegefachkraft", category: "Gesundheit & Pflege", status: "Live",
+    tasks: [
+      { label: "Pflegedokumentation sprachgestützt erfassen", auto: true },
+      { label: "Dienst- und Tourenpläne vorplanen", auto: true },
+      { label: "Medizinische Behandlungspflege am Menschen", auto: false },
+      { label: "Einfühlsame Betreuung von Patientinnen und Angehörigen", auto: false },
+      { label: "Notfallsituationen unmittelbar einschätzen", auto: false }
+    ]
+  }
+];
+
+let selectedId = 1;
+
+function calcPct(job){
+  if (!job.tasks.length) return 0;
+  const a = job.tasks.filter(t => t.auto).length;
+  return Math.round((a / job.tasks.length) * 100);
+}
+function barColor(pct){
+  if (pct >= 70) return '#dc2626';
+  if (pct >= 40) return '#d97706';
+  return '#16a34a';
+}
+
+function switchTab(t){
+  document.getElementById('panePub').style.display = (t==='pub') ? 'block' : 'none';
+  document.getElementById('paneAdm').style.display = (t==='adm') ? 'block' : 'none';
+  document.getElementById('tPub').classList.toggle('active', t==='pub');
+  document.getElementById('tAdm').classList.toggle('active', t==='adm');
+  if (t==='pub') renderPublic(); else renderAdmin();
+}
+
+function renderPublic(){
+  const q = (document.getElementById('jobSearch').value || '').toLowerCase();
+  const cat = document.getElementById('catFilter').value;
+  const filtered = jobs.filter(j =>
+    (!cat || j.category === cat) &&
+    (!q || j.name.toLowerCase().includes(q) || j.kldb.includes(q))
+  );
+  const listEl = document.getElementById('jobList');
+  if (!filtered.length) {
+    listEl.innerHTML = '<div style="padding:14px;">Kein passender Demo-Beruf gefunden. Sie können im Reiter „Datenpflege-GUI“ sofort neue Berufe anlegen.</div>';
+    document.getElementById('jobDetail').innerHTML = '';
+    return;
+  }
+  if (!filtered.some(j => j.id === selectedId)) selectedId = filtered[0].id;
+
+  listEl.innerHTML = filtered.map(j => {
+    const pct = calcPct(j);
+    return `<div class="job-item ${j.id===selectedId?'active':''}" onclick="selectedId=${j.id};renderPublic()">
+      <div><strong>${j.name}</strong><div style="font-size:12px;opacity:0.8;">KldB ${j.kldb} · ${j.category}</div></div>
+      <span class="pct-pill">${pct} %</span>
+    </div>`;
+  }).join('');
+
+  const cur = filtered.find(j => j.id === selectedId) || filtered[0];
+  const pct = calcPct(cur);
+  const autoCnt = cur.tasks.filter(t => t.auto).length;
+  document.getElementById('jobDetail').innerHTML = `
+    <div style="font-size:12px;color:#555;">KldB-Code ${cur.kldb} · ${cur.category} · Status: <strong>${cur.status}</strong></div>
+    <h2 style="margin:6px 0 4px;font-size:20px;">${cur.name}</h2>
+    <div style="font-size:14px;">Rechnerisches Automatisierungspotenzial: <strong>${pct} %</strong> (${autoCnt} von ${cur.tasks.length} Kerntätigkeiten technisch automatisierbar)</div>
+    <div class="meter-wrap"><div class="meter-fill" style="width:${pct}%;background:${barColor(pct)};"></div></div>
+    <table>
+      <tr><th>Tätigkeit im Berufsbild</th><th style="width:210px;">Einschätzung</th></tr>
+      ${cur.tasks.map(t => `<tr><td>${t.label}</td><td>${t.auto ? '<span class="badge-auto">Technisch automatisierbar</span>' : '<span class="badge-human">Menschlich geprägt</span>'}</td></tr>`).join('')}
+    </table>
+  `;
+}
+
+function renderAdmin(){
+  let html = '<table><tr><th>Beruf (KldB)</th><th>Status</th><th>Tätigkeiten (zum Umschalten anklicken)</th></tr>';
+  jobs.forEach(j => {
+    const pills = j.tasks.map((t, idx) =>
+      `<div style="margin:4px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span>${t.label}</span>
+        <button style="padding:3px 8px;font-size:11.5px;" onclick="toggleTask(${j.id},${idx})">${t.auto ? 'Automatisierbar ✓' : 'Menschlich'}</button>
+      </div>`
+    ).join('');
+    html += `<tr><td><strong>${j.name}</strong><br><span style="font-size:12px;color:#555;">KldB ${j.kldb} · ${calcPct(j)} %</span></td><td><strong>${j.status}</strong></td><td>${pills}</td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('admTableWrap').innerHTML = html;
+}
+
+function toggleTask(jobId, taskIdx){
+  const j = jobs.find(x => x.id === jobId);
+  if (!j) return;
+  j.tasks[taskIdx].auto = !j.tasks[taskIdx].auto;
+  j.status = 'Geändert (Entwurf)';
+  renderAdmin();
+  showAdmMsg(`Tätigkeit bei "${j.name}" aktualisiert. Neuer Automatisierungsgrad: ${calcPct(j)} %.`);
+}
+
+function addJob(){
+  const name = document.getElementById('newJobName').value.trim();
+  const kldb = document.getElementById('newJobKldb').value.trim() || '99999';
+  const category = document.getElementById('newJobCat').value;
+  const rawTasks = document.getElementById('newJobTasks').value.split(',').map(s => s.trim()).filter(Boolean);
+  if (!name || !rawTasks.length) { showAdmMsg('Bitte Berufsbezeichnung und mindestens eine Tätigkeit eingeben.'); return; }
+  const nextId = Math.max(...jobs.map(j => j.id)) + 1;
+  jobs.unshift({
+    id: nextId, kldb, name, category, status: 'Entwurf',
+    tasks: rawTasks.map((l, i) => ({ label: l, auto: i % 2 === 0 }))
+  });
+  selectedId = nextId;
+  document.getElementById('newJobName').value = '';
+  document.getElementById('newJobTasks').value = '';
+  renderAdmin();
+  showAdmMsg(`Beruf "${name}" als Entwurf gespeichert. Über „Änderungen freigeben“ wird er in der Live-Ansicht aktiviert.`);
+}
+
+function publishAll(){
+  jobs.forEach(j => j.status = 'Live');
+  renderAdmin();
+  showAdmMsg('Alle Entwürfe wurden geprüft und für die öffentliche Job-Futuromat-Ansicht freigegeben.');
+}
+
+function showAdmMsg(m){
+  const el = document.getElementById('admMsg');
+  el.style.display = 'block';
+  el.textContent = m;
+}
+
+function exportCsv(){
+  let lines = ['KldB;Beruf;Bereich;Automatisierungsgrad_Prozent;Status'];
+  jobs.forEach(j => lines.push(`${j.kldb};"${j.name}";"${j.category}";${calcPct(j)};${j.status}`));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type:'text/csv;charset=utf-8' }));
+  a.download = 'job_futuromat_2027_export.csv';
+  a.click();
+}
+
+renderPublic();
+</script>
 </body>
 </html>
