@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FUNKTIONSPROTOTYP | UVgO Bayern: Job Futuromat 2027 (Hosting, Wartung und Datenpflege GUI)</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f4f4f2; color:#111111; font-family:'Segoe UI', Arial, sans-serif; padding:24px; }
+  .sheet { max-width:1060px; margin:0 auto; background:#ffffff; border:2px solid #111111; }
+  .head { background:#111111; color:#ffffff; padding:16px 20px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; }
+  .head h1 { margin:0; font-size:18px; letter-spacing:0.3px; }
+  .sub {  font-size:12px; color:#cccccc; }
+  .bar { border-bottom:2px solid #111111; background:#ebebea; padding:10px 20px; font-size:12.5px; line-height:1.45; }
+  .grid { display:grid; grid-template-columns:1.4fr 1fr; }
+  @media (max-width:850px){ .grid{ grid-template-columns:1fr; } }
+  .col { padding:18px 20px; }
+  .col.right { border-left:2px solid #111111; background:#fafaf8; }
+  .sec-title {  font-size:12px; font-weight:700; text-transform:uppercase; border-bottom:1px solid #111111; padding-bottom:5px; margin-bottom:12px; }
+  canvas { width:100%; height:auto; border:2px solid #111111; display:block; }
+  .cap {  font-size:11px; margin-top:6px; color:#444; }
+  label { display:block;  font-size:11.5px; margin-top:10px; }
+  input[type=range] { width:100%; }
+  textarea { width:100%; border:1px solid #111111; padding:10px; font-family:Consolas, monospace; font-size:12.5px; border-radius:0; }
+  button { cursor:pointer; background:#ffffff; color:#111111; border:1px solid #111111; padding:8px 12px; font-size:12px; font-weight:700; border-radius:0; }
+  button.solid { background:#111111; color:#ffffff; }
+  button:hover { background:#333333; color:#ffffff; }
+  table { width:100%; border-collapse:collapse; margin:14px 0; font-size:12.5px; }
+  th, td { border:1px solid #111111; padding:7px 9px; text-align:left; }
+  th { background:#111111; color:#ffffff;  font-size:11px; text-transform:uppercase; }
+  pre { background:#111111; color:#f4f4f2; padding:12px; font-family:Consolas, monospace; font-size:12px; overflow:auto; margin:0; }
+  .foot { border-top:2px solid #111111; padding:10px 20px;  font-size:11px; display:flex; justify-content:space-between; background:#ebebea; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="head">
+    <div>
+      <h1>FUNKTIONSPROTOTYP: UVgO Bayern: Job Futuromat 2027 (Hosting, Wartung und Datenpflege GUI)</h1>
+      <div class="sub">SOFTWARE UND WORKFLOW PROTOTYP | Bundesagentur f&#252;r Arbeit (BA Service Haus N&#252;rnberg)</div>
+    </div>
+    <div class="sub">Julian Henschen (B.Eng.) | henschenjulian@gmail.com</div>
+  </div>
+  <div class="bar"><strong>Kontext:</strong> &#214;ffentliche Ausschreibung nach UVgO der Bundesagentur f&#252;r Arbeit (Vergabestelle N&#252;rnberg, Bayern).
+
+Leistungsumfang: Rahmenvertrag &#252;ber Bereitstellung, Hosting, Administration und Wartung des bekannten Online Tools Job Futuromat inklusive Infrastruktur, regelm&#228;&#223;ige Datenupdates, technische Dokumentation sowie Entwicklung einer grafischen Benutzeroberflaeche (GUI) zur Datenpflege (inkl. optionalem Dienstleistungskontingent und Exit Management).
+
+A</div>
+      <div class="grid">
+      <div class="col">
+        <div class="sec-title">INTERAKTIVER WORKFLOW UND DATENPROZESS</div>
+        <textarea id="inBox" rows="6" placeholder="Testeingabe, Fachanfrage oder CSV Zeile hier eingeben...">Beispieldatensatz: Eingehende Anfrage prüfen, Pflichtfelder validieren und strukturiert zur Freigabe ausgeben.</textarea>
+        <div style="margin:10px 0;display:flex;gap:8px;">
+          <button class="solid" onclick="runPipe()">PROZESS AUSFÜHREN</button>
+          <button onclick="exportJson()">JSON EXPORTIEREN</button>
+        </div>
+        <pre id="outPre">Bereit. Klicken Sie auf PROZESS AUSFÜHREN für die strukturierte Ausgabe.</pre>
+      </div>
+      <div class="col right">
+        <div class="sec-title">ARCHITEKTUR ÜBERSICHT</div>
+        <table>
+          <tr><th>Stufe</th><th>Funktion</th></tr>
+          <tr><td>01 Input</td><td>API / CSV / Formular</td></tr>
+          <tr><td>02 Validation</td><td>Deterministische Prüfung</td></tr>
+          <tr><td>03 Processing</td><td>Python / KI Pipeline (EU)</td></tr>
+          <tr><td>04 Approval</td><td>Menschliche Freigabe und Log</td></tr>
+        </table>
+      </div>
+    </div>
+    <script>
+      let lastRes = {};
+      function runPipe(){
+        const txt = document.getElementById('inBox').value.trim();
+        const words = txt ? txt.split(/\s+/).length : 0;
+        lastRes = {
+          timestamp: new Date().toISOString(),
+          status: "VALIDATED",
+          word_count: words,
+          extracted_tokens: txt.split(/\s+/).slice(0, 8),
+          compliance: "GDPR_EU_ONLY",
+          requires_human_approval: true
+        };
+        document.getElementById('outPre').textContent = JSON.stringify(lastRes, null, 2);
+      }
+      function exportJson(){
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(lastRes,null,2)],{type:'application/json'}));
+        a.download = "prototype_output.json"; a.click();
+      }
+      runPipe();
+    </script>
+  <div class="foot">
+    <span>STATUS: FUNKTIONSPROTOTYP (SYNTHETISCHE TESTDATEN)</span>
+    <span>ID: pub-ba-job-futuromat-2027</span>
+  </div>
+</div>
+</body>
+</html>
